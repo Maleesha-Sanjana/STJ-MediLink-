@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -26,13 +27,13 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28.0),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 64),
+              const SizedBox(height: 80),
 
-              // ── App Name ──────────────────────────────────────────
+              // ── Logo centered ─────────────────────────────────────
               Center(
                 child: RichText(
                   text: const TextSpan(
@@ -40,7 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       TextSpan(
                         text: 'STJ MediLink',
                         style: TextStyle(
-                          fontSize: 30,
+                          fontSize: 28,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF1A237E),
                           letterSpacing: 0.5,
@@ -51,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Text(
                           '\u207A',
                           style: TextStyle(
-                            fontSize: 17,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1A237E),
                           ),
@@ -62,9 +63,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const SizedBox(height: 52),
+              const SizedBox(height: 56),
 
-              // ── Heading ───────────────────────────────────────────
+              // ── Heading left-aligned ──────────────────────────────
               const Text(
                 'Login to your Account',
                 style: TextStyle(
@@ -74,19 +75,19 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
-              // ── Email ─────────────────────────────────────────────
-              _InputField(
+              // ── Email field ───────────────────────────────────────
+              _buildTextField(
                 controller: _emailController,
                 hint: 'Email',
                 keyboardType: TextInputType.emailAddress,
               ),
 
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
 
-              // ── Password ──────────────────────────────────────────
-              _InputField(
+              // ── Password field ────────────────────────────────────
+              _buildTextField(
                 controller: _passwordController,
                 hint: 'Password',
                 obscure: _obscurePassword,
@@ -103,11 +104,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
 
-              // ── Sign In button ────────────────────────────────────
+              // ── Sign In button full width ─────────────────────────
               SizedBox(
-                height: 52,
+                height: 54,
                 child: ElevatedButton(
                   onPressed: () {},
                   style: ElevatedButton.styleFrom(
@@ -120,25 +121,21 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   child: const Text(
                     'Sign in',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.3,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 40),
 
-              // ── Divider ───────────────────────────────────────────
+              // ── "Or sign in with" centered ────────────────────────
               Row(
                 children: const [
                   Expanded(child: Divider(color: Color(0xFFDDDDDD))),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
-                      'Or sign in with',
+                      '- Or sign in with -',
                       style: TextStyle(color: Color(0xFFAAAAAA), fontSize: 13),
                     ),
                   ),
@@ -148,56 +145,53 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 24),
 
-              // ── Social Sign-in Buttons ────────────────────────────
+              // ── 3 social buttons — full width row ─────────────────
               Row(
                 children: [
-                  // Google
                   Expanded(
-                    child: _SocialButton(
+                    child: _SocialIconButton(
                       onTap: () {},
-                      icon: const FaIcon(
+                      child: const FaIcon(
                         FontAwesomeIcons.google,
                         color: Color(0xFFEA4335),
-                        size: 22,
+                        size: 24,
                       ),
-                      label: 'Google',
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  // Apple
+                  const SizedBox(width: 16),
                   Expanded(
-                    child: _SocialButton(
+                    child: _SocialIconButton(
                       onTap: () {},
-                      icon: const FaIcon(
+                      child: const FaIcon(
                         FontAwesomeIcons.apple,
                         color: Color(0xFF000000),
-                        size: 22,
+                        size: 26,
                       ),
-                      label: 'Apple',
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  // Mobile
+                  const SizedBox(width: 16),
                   Expanded(
-                    child: _SocialButton(
+                    child: _SocialIconButton(
                       onTap: () {},
-                      icon: const Icon(
+                      child: const Icon(
                         Icons.phone_android_rounded,
                         color: Color(0xFF2D3A8C),
-                        size: 22,
+                        size: 26,
                       ),
-                      label: 'Mobile',
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 44),
+              const SizedBox(height: 56),
 
-              // ── Sign Up ───────────────────────────────────────────
+              // ── Sign up centered ──────────────────────────────────
               Center(
                 child: GestureDetector(
-                  onTap: () {},
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SignupScreen()),
+                  ),
                   child: RichText(
                     text: const TextSpan(
                       style: TextStyle(fontSize: 14),
@@ -226,27 +220,14 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-}
 
-// ── Reusable Input Field ──────────────────────────────────────────────────────
-
-class _InputField extends StatelessWidget {
-  final TextEditingController controller;
-  final String hint;
-  final bool obscure;
-  final TextInputType keyboardType;
-  final Widget? suffixIcon;
-
-  const _InputField({
-    required this.controller,
-    required this.hint,
-    this.obscure = false,
-    this.keyboardType = TextInputType.text,
-    this.suffixIcon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hint,
+    bool obscure = false,
+    TextInputType keyboardType = TextInputType.text,
+    Widget? suffixIcon,
+  }) {
     return TextField(
       controller: controller,
       obscureText: obscure,
@@ -257,18 +238,18 @@ class _InputField extends StatelessWidget {
         hintStyle: const TextStyle(color: Color(0xFFBBBBBB), fontSize: 15),
         suffixIcon: suffixIcon,
         filled: true,
-        fillColor: const Color(0xFFF9F9F9),
+        fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
-          vertical: 16,
+          vertical: 18,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFFE8E8E8)),
+          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFFE8E8E8)),
+          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -279,52 +260,33 @@ class _InputField extends StatelessWidget {
   }
 }
 
-// ── Reusable Social Button ────────────────────────────────────────────────────
+// ── Social icon-only button ───────────────────────────────────────────────────
 
-class _SocialButton extends StatelessWidget {
+class _SocialIconButton extends StatelessWidget {
   final VoidCallback onTap;
-  final Widget icon;
-  final String label;
+  final Widget child;
 
-  const _SocialButton({
-    required this.onTap,
-    required this.icon,
-    required this.label,
-  });
+  const _SocialIconButton({required this.onTap, required this.child});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 52,
+        height: 56,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: const Color(0xFFE0E0E0)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
           ],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            icon,
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Color(0xFF555555),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
+        child: Center(child: child),
       ),
     );
   }
