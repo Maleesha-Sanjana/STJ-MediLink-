@@ -82,6 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _emailController,
                 hint: 'Email',
                 keyboardType: TextInputType.emailAddress,
+                prefixIconData: Icons.mail_outline_rounded,
               ),
 
               const SizedBox(height: 16),
@@ -91,6 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _passwordController,
                 hint: 'Password',
                 obscure: _obscurePassword,
+                prefixIconData: Icons.lock_outline_rounded,
                 suffixIcon: IconButton(
                   icon: Icon(
                     _obscurePassword
@@ -227,6 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
     bool obscure = false,
     TextInputType keyboardType = TextInputType.text,
     Widget? suffixIcon,
+    IconData? prefixIconData,
   }) {
     return TextField(
       controller: controller,
@@ -236,6 +239,9 @@ class _LoginScreenState extends State<LoginScreen> {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(color: Color(0xFFBBBBBB), fontSize: 15),
+        prefixIcon: prefixIconData != null
+            ? Icon(prefixIconData, color: const Color(0xFF9FA8DA), size: 20)
+            : null,
         suffixIcon: suffixIcon,
         filled: true,
         fillColor: Colors.white,
