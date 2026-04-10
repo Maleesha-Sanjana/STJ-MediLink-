@@ -22,6 +22,7 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   final _emailController = TextEditingController();
+  final _contactController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
@@ -30,6 +31,7 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   void dispose() {
     _emailController.dispose();
+    _contactController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -114,6 +116,16 @@ class _SignupScreenState extends State<SignupScreen> {
                 hint: 'Email',
                 keyboardType: TextInputType.emailAddress,
                 prefixIconData: Icons.mail_outline_rounded,
+              ),
+
+              const SizedBox(height: 16),
+
+              // ── Contact Number ────────────────────────────────────
+              _buildTextField(
+                controller: _contactController,
+                hint: 'Contact Number',
+                keyboardType: TextInputType.phone,
+                prefixIconData: Icons.phone_outlined,
               ),
 
               const SizedBox(height: 16),
