@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import '../theme/theme_toggle_button.dart';
 
 // Multicolor Google "G" SVG
 const _googleGSvg = '''
@@ -39,246 +40,280 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
+    final subTextColor = isDark ? Colors.white60 : const Color(0xFF888888);
+    final fieldFill = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final borderColor = isDark
+        ? const Color(0xFF333333)
+        : const Color(0xFFE0E0E0);
+    final appleColor = isDark ? Colors.white : Colors.black;
+
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 16),
-
-              // ── Back arrow ────────────────────────────────────────
-              Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back,
-                    color: Color(0xFF1A1A1A),
-                    size: 22,
+        child: Column(
+          children: [
+            // ── Top bar: back arrow + theme toggle ────────────────
+            Padding(
+              padding: const EdgeInsets.only(left: 4, right: 8, top: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.arrow_back, color: textColor, size: 22),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  onPressed: () => Navigator.pop(context),
-                ),
+                  const ThemeToggleButton(),
+                ],
               ),
+            ),
 
-              const SizedBox(height: 24),
+            // ── Scrollable content ────────────────────────────────
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 16),
 
-              // ── Logo centered ─────────────────────────────────────
-              Center(
-                child: RichText(
-                  text: const TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'STJ MediLink',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1A237E),
-                          letterSpacing: 0.5,
+                    // ── Logo centered ─────────────────────────────
+                    Center(
+                      child: RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'STJ MediLink',
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFF1A237E),
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.top,
+                              child: Text(
+                                '\u207A',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xFF1A237E),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.top,
-                        child: Text(
-                          '\u207A',
+                    ),
+
+                    const SizedBox(height: 40),
+
+                    // ── Heading ───────────────────────────────────
+                    Text(
+                      'Create your Account',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: textColor,
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // ── Email ─────────────────────────────────────
+                    _buildTextField(
+                      controller: _emailController,
+                      hint: 'Email',
+                      keyboardType: TextInputType.emailAddress,
+                      prefixIconData: Icons.mail_outline_rounded,
+                      fieldFill: fieldFill,
+                      borderColor: borderColor,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // ── Contact Number ────────────────────────────
+                    _buildTextField(
+                      controller: _contactController,
+                      hint: 'Contact Number',
+                      keyboardType: TextInputType.phone,
+                      prefixIconData: Icons.phone_outlined,
+                      fieldFill: fieldFill,
+                      borderColor: borderColor,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // ── Password ──────────────────────────────────
+                    _buildTextField(
+                      controller: _passwordController,
+                      hint: 'Password',
+                      obscure: _obscurePassword,
+                      prefixIconData: Icons.lock_outline_rounded,
+                      fieldFill: fieldFill,
+                      borderColor: borderColor,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          color: const Color(0xFFAAAAAA),
+                          size: 20,
+                        ),
+                        onPressed: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // ── Confirm Password ──────────────────────────
+                    _buildTextField(
+                      controller: _confirmPasswordController,
+                      hint: 'Confirm Password',
+                      obscure: _obscureConfirm,
+                      prefixIconData: Icons.lock_outline_rounded,
+                      fieldFill: fieldFill,
+                      borderColor: borderColor,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscureConfirm
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          color: const Color(0xFFAAAAAA),
+                          size: 20,
+                        ),
+                        onPressed: () =>
+                            setState(() => _obscureConfirm = !_obscureConfirm),
+                      ),
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    // ── Sign Up button ────────────────────────────
+                    SizedBox(
+                      height: 54,
+                      child: ElevatedButton(
+                        onPressed: () {},
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2D3A8C),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: const Text(
+                          'Sign up',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1A237E),
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 48),
-
-              // ── Heading ───────────────────────────────────────────
-              const Text(
-                'Create your Account',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1A1A1A),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // ── Email ─────────────────────────────────────────────
-              _buildTextField(
-                controller: _emailController,
-                hint: 'Email',
-                keyboardType: TextInputType.emailAddress,
-                prefixIconData: Icons.mail_outline_rounded,
-              ),
-
-              const SizedBox(height: 16),
-
-              // ── Contact Number ────────────────────────────────────
-              _buildTextField(
-                controller: _contactController,
-                hint: 'Contact Number',
-                keyboardType: TextInputType.phone,
-                prefixIconData: Icons.phone_outlined,
-              ),
-
-              const SizedBox(height: 16),
-
-              // ── Password ──────────────────────────────────────────
-              _buildTextField(
-                controller: _passwordController,
-                hint: 'Password',
-                obscure: _obscurePassword,
-                prefixIconData: Icons.lock_outline_rounded,
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    color: const Color(0xFFAAAAAA),
-                    size: 20,
-                  ),
-                  onPressed: () =>
-                      setState(() => _obscurePassword = !_obscurePassword),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // ── Confirm Password ──────────────────────────────────
-              _buildTextField(
-                controller: _confirmPasswordController,
-                hint: 'Confirm Password',
-                obscure: _obscureConfirm,
-                prefixIconData: Icons.lock_outline_rounded,
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscureConfirm
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    color: const Color(0xFFAAAAAA),
-                    size: 20,
-                  ),
-                  onPressed: () =>
-                      setState(() => _obscureConfirm = !_obscureConfirm),
-                ),
-              ),
-
-              const SizedBox(height: 28),
-
-              // ── Sign Up button ────────────────────────────────────
-              SizedBox(
-                height: 54,
-                child: ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2D3A8C),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
                     ),
-                    elevation: 0,
-                  ),
-                  child: const Text(
-                    'Sign up',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
 
-              const SizedBox(height: 40),
+                    const SizedBox(height: 40),
 
-              // ── Divider ───────────────────────────────────────────
-              Row(
-                children: const [
-                  Expanded(child: Divider(color: Color(0xFFDDDDDD))),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      '- Or sign up with -',
-                      style: TextStyle(color: Color(0xFFAAAAAA), fontSize: 13),
-                    ),
-                  ),
-                  Expanded(child: Divider(color: Color(0xFFDDDDDD))),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              // ── 3 social buttons full width ───────────────────────
-              Row(
-                children: [
-                  Expanded(
-                    child: _SocialIconButton(
-                      onTap: () {},
-                      child: SvgPicture.string(
-                        _googleGSvg,
-                        height: 24,
-                        width: 24,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _SocialIconButton(
-                      onTap: () {},
-                      child: const FaIcon(
-                        FontAwesomeIcons.apple,
-                        color: Color(0xFF000000),
-                        size: 26,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _SocialIconButton(
-                      onTap: () {},
-                      child: const Icon(
-                        Icons.phone_android_rounded,
-                        color: Color(0xFF2D3A8C),
-                        size: 26,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 48),
-
-              // ── Already have account ──────────────────────────────
-              Center(
-                child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: RichText(
-                    text: const TextSpan(
-                      style: TextStyle(fontSize: 14),
+                    // ── Divider ───────────────────────────────────
+                    Row(
                       children: [
-                        TextSpan(
-                          text: 'Already have an account? ',
-                          style: TextStyle(color: Color(0xFF888888)),
+                        Expanded(child: Divider(color: borderColor)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            '- Or sign up with -',
+                            style: TextStyle(color: subTextColor, fontSize: 13),
+                          ),
                         ),
-                        TextSpan(
-                          text: 'Sign in',
-                          style: TextStyle(
-                            color: Color(0xFF2D3A8C),
-                            fontWeight: FontWeight.w700,
+                        Expanded(child: Divider(color: borderColor)),
+                      ],
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // ── Social buttons ────────────────────────────
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _SocialIconButton(
+                            onTap: () {},
+                            isDark: isDark,
+                            child: SvgPicture.string(
+                              _googleGSvg,
+                              height: 24,
+                              width: 24,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: _SocialIconButton(
+                            onTap: () {},
+                            isDark: isDark,
+                            child: FaIcon(
+                              FontAwesomeIcons.apple,
+                              color: appleColor,
+                              size: 26,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: _SocialIconButton(
+                            onTap: () {},
+                            isDark: isDark,
+                            child: const Icon(
+                              Icons.phone_android_rounded,
+                              color: Color(0xFF2D3A8C),
+                              size: 26,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
+
+                    const SizedBox(height: 40),
+
+                    // ── Already have account ──────────────────────
+                    Center(
+                      child: GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: RichText(
+                          text: TextSpan(
+                            style: const TextStyle(fontSize: 14),
+                            children: [
+                              TextSpan(
+                                text: 'Already have an account? ',
+                                style: TextStyle(color: subTextColor),
+                              ),
+                              const TextSpan(
+                                text: 'Sign in',
+                                style: TextStyle(
+                                  color: Color(0xFF2D3A8C),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 32),
+                  ],
                 ),
               ),
-
-              const SizedBox(height: 32),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -291,12 +326,18 @@ class _SignupScreenState extends State<SignupScreen> {
     TextInputType keyboardType = TextInputType.text,
     Widget? suffixIcon,
     IconData? prefixIconData,
+    required Color fieldFill,
+    required Color borderColor,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return TextField(
       controller: controller,
       obscureText: obscure,
       keyboardType: keyboardType,
-      style: const TextStyle(fontSize: 15, color: Color(0xFF1A1A1A)),
+      style: TextStyle(
+        fontSize: 15,
+        color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+      ),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(color: Color(0xFFBBBBBB), fontSize: 15),
@@ -305,18 +346,18 @@ class _SignupScreenState extends State<SignupScreen> {
             : null,
         suffixIcon: suffixIcon,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: fieldFill,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 18,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+          borderSide: BorderSide(color: borderColor),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+          borderSide: BorderSide(color: borderColor),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -332,8 +373,13 @@ class _SignupScreenState extends State<SignupScreen> {
 class _SocialIconButton extends StatelessWidget {
   final VoidCallback onTap;
   final Widget child;
+  final bool isDark;
 
-  const _SocialIconButton({required this.onTap, required this.child});
+  const _SocialIconButton({
+    required this.onTap,
+    required this.child,
+    required this.isDark,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -342,12 +388,14 @@ class _SocialIconButton extends StatelessWidget {
       child: Container(
         height: 56,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFE0E0E0)),
+          border: Border.all(
+            color: isDark ? const Color(0xFF333333) : const Color(0xFFE0E0E0),
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
+              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
