@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../theme/theme_toggle_button.dart';
+import '../services/auth_service.dart';
+import '../services/auth_error.dart';
+import 'home_screen.dart';
 
 // Multicolor Google "G" SVG
 const _googleGSvg = '''
@@ -28,6 +31,82 @@ class _SignupScreenState extends State<SignupScreen> {
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  bool _loading = false;
+  final _auth = AuthService();
+
+  void _navigate() {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      (_) => false,
+    );
+  }
+
+  Future<void> _signUp() async {
+    if (_passwordController.text != _confirmPasswordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Passwords do not match'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      await _auth.signUpWithEmail(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      _navigate();
+    } on Exception catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authErrorMessage(e)),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _googleSignIn() async {
+    setState(() => _loading = true);
+    try {
+      final result = await _auth.signInWithGoogle();
+      if (result != null) _navigate();
+    } on Exception catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authErrorMessage(e)),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _appleSignIn() async {
+    setState(() => _loading = true);
+    try {
+      await _auth.signInWithApple();
+      _navigate();
+    } on Exception catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authErrorMessage(e)),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -202,7 +281,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     SizedBox(
                       height: 54,
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: _loading ? null : _signUp,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2D3A8C),
                           foregroundColor: Colors.white,
@@ -211,13 +290,22 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                           elevation: 0,
                         ),
-                        child: const Text(
-                          'Sign up',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        child: _loading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text(
+                                'Sign up',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                       ),
                     ),
 
@@ -245,7 +333,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       children: [
                         Expanded(
                           child: _SocialIconButton(
-                            onTap: () {},
+                            onTap: _loading ? () {} : _googleSignIn,
                             isDark: isDark,
                             child: SvgPicture.string(
                               _googleGSvg,
@@ -257,7 +345,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         const SizedBox(width: 16),
                         Expanded(
                           child: _SocialIconButton(
-                            onTap: () {},
+                            onTap: _loading ? () {} : _appleSignIn,
                             isDark: isDark,
                             child: FaIcon(
                               FontAwesomeIcons.apple,
