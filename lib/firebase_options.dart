@@ -63,6 +63,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '910920787307',
     projectId: 'stj-medilink-plus',
     storageBucket: 'stj-medilink-plus.firebasestorage.app',
+    iosClientId: '910920787307-kgub9hpr0rugkfoni8cmol0kh3k7nh88.apps.googleusercontent.com',
     iosBundleId: 'com.stj.stjMedilinkPlus',
   );
+
 }
