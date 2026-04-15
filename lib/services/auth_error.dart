@@ -18,11 +18,17 @@ String authErrorMessage(Object e) {
       case 'too-many-requests':
         return 'Too many attempts. Please try again later.';
       case 'operation-not-allowed':
-        return 'This sign-in method is not enabled. Please contact support.';
+        return 'This sign-in method is not enabled. Please enable it in Firebase Console → Authentication → Sign-in method.';
       case 'network-request-failed':
         return 'Network error. Check your connection.';
       case 'internal-error':
-        return 'Firebase internal error. Make sure sign-in methods are enabled in Firebase Console.';
+        return 'Firebase internal error. Make sure sign-in methods are enabled in Firebase Console → Authentication.';
+      case 'invalid-phone-number':
+        return 'Invalid phone number. Use format: +94771234567';
+      case 'invalid-verification-code':
+        return 'Incorrect OTP. Please try again.';
+      case 'session-expired':
+        return 'OTP expired. Please request a new one.';
       default:
         return e.message ?? 'Authentication failed. Please try again.';
     }
