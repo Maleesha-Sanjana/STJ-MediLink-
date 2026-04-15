@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'signup_screen.dart';
-import 'home_screen.dart';
+import '../main.dart';
 import '../theme/theme_toggle_button.dart';
 import '../services/auth_service.dart';
 import '../services/auth_error.dart';
@@ -35,7 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void _navigate() {
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(builder: (_) => const AuthGate()),
       (_) => false,
     );
   }
@@ -68,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _loading = true);
     try {
       final result = await _auth.signInWithGoogle();
-      if (result != null) _navigate();
+      if (result) _navigate();
     } on Exception catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

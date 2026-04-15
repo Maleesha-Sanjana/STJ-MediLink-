@@ -5,7 +5,10 @@ import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/home_screen.dart';
+import 'screens/dashboards/patient_dashboard.dart';
+import 'screens/dashboards/ambulance_dashboard.dart';
+import 'screens/dashboards/admin_dashboard.dart';
+import 'services/user_service.dart';
 import 'theme/theme_provider.dart';
 
 void main() async {
@@ -52,7 +55,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// ── Auth gate — used after splash ─────────────────────────────────────────────
+// ── Auth gate: checks Firebase Auth + Firestore role ─────────────────────────
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -66,8 +69,36 @@ class AuthGate extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        if (snapshot.hasData) return const HomeScreen();
-        return const LoginScreen();
+
+        // Not logged in → show login
+        if (!snapshot.hasData || snapshot.data == null) {
+          return const LoginScreen();
+        }
+
+        // Logged in → fetch role from Firestore
+        return FutureBuilder(
+          future: UserService().getUser(snapshot.data!.uid),
+          builder: (context, userSnap) {
+            if (userSnap.connectionState == ConnectionState.waiting) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+
+            final user = userSnap.data;
+            if (user == null) return const LoginScreen();
+
+            switch (user.role) {
+              case 'admin':
+                return const AdminDashboard();
+              case 'ambulance':
+                return const AmbulanceDashboard();
+              case 'patient':
+              default:
+                return const PatientDashboard();
+            }
+          },
+        );
       },
     );
   }
