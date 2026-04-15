@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'signup_screen.dart';
+import 'phone_auth_screen.dart';
 import '../main.dart';
 import '../theme/theme_toggle_button.dart';
 import '../services/auth_service.dart';
@@ -304,7 +305,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(width: 16),
                         Expanded(
                           child: _SocialIconButton(
-                            onTap: () {},
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const PhoneAuthScreen(),
+                              ),
+                            ),
                             isDark: isDark,
                             child: const Icon(
                               Icons.phone_android_rounded,

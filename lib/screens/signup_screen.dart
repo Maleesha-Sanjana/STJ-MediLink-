@@ -5,6 +5,7 @@ import '../theme/theme_toggle_button.dart';
 import '../services/auth_service.dart';
 import '../services/auth_error.dart';
 import '../main.dart';
+import 'phone_auth_screen.dart';
 
 // Multicolor Google "G" SVG
 const _googleGSvg = '''
@@ -358,7 +359,12 @@ class _SignupScreenState extends State<SignupScreen> {
                         const SizedBox(width: 16),
                         Expanded(
                           child: _SocialIconButton(
-                            onTap: () {},
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const PhoneAuthScreen(),
+                              ),
+                            ),
                             isDark: isDark,
                             child: const Icon(
                               Icons.phone_android_rounded,
