@@ -5,8 +5,10 @@ import 'signup_screen.dart';
 import 'phone_auth_screen.dart';
 import '../main.dart';
 import '../theme/theme_toggle_button.dart';
+import '../theme/language_toggle_button.dart';
 import '../services/auth_service.dart';
 import '../services/auth_error.dart';
+import '../l10n/app_localizations.dart';
 
 // Multicolor Google "G" SVG
 const _googleGSvg = '''
@@ -110,6 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
     final subTextColor = isDark ? Colors.white60 : const Color(0xFF888888);
@@ -123,16 +126,20 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // ── Top bar with theme toggle ─────────────────────────
             Align(
               alignment: Alignment.topRight,
               child: Padding(
-                padding: const EdgeInsets.only(right: 8, top: 4),
-                child: const ThemeToggleButton(),
+                padding: const EdgeInsets.only(right: 4, top: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    ThemeToggleButton(),
+                    LanguageToggleButton(),
+                    SizedBox(width: 4),
+                  ],
+                ),
               ),
             ),
-
-            // ── Scrollable content ────────────────────────────────
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -140,8 +147,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: 40),
-
-                    // ── Logo centered ─────────────────────────────
                     Center(
                       child: RichText(
                         text: TextSpan(
@@ -174,37 +179,28 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 56),
-
-                    // ── Heading ───────────────────────────────────
                     Text(
-                      'Login to your Account',
+                      l.loginTitle,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                         color: textColor,
                       ),
                     ),
-
                     const SizedBox(height: 24),
-
-                    // ── Email ─────────────────────────────────────
                     _buildTextField(
                       controller: _emailController,
-                      hint: 'Email',
+                      hint: l.email,
                       keyboardType: TextInputType.emailAddress,
                       prefixIconData: Icons.mail_outline_rounded,
                       fieldFill: fieldFill,
                       borderColor: borderColor,
                     ),
-
                     const SizedBox(height: 16),
-
-                    // ── Password ──────────────────────────────────
                     _buildTextField(
                       controller: _passwordController,
-                      hint: 'Password',
+                      hint: l.password,
                       obscure: _obscurePassword,
                       prefixIconData: Icons.lock_outline_rounded,
                       fieldFill: fieldFill,
@@ -222,10 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 28),
-
-                    // ── Sign In button ────────────────────────────
                     SizedBox(
                       height: 54,
                       child: ElevatedButton(
@@ -247,36 +240,30 @@ class _LoginScreenState extends State<LoginScreen> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text(
-                                'Sign in',
-                                style: TextStyle(
+                            : Text(
+                                l.signIn,
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                       ),
                     ),
-
                     const SizedBox(height: 40),
-
-                    // ── Divider ───────────────────────────────────
                     Row(
                       children: [
                         Expanded(child: Divider(color: borderColor)),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(
-                            '- Or sign in with -',
+                            l.orSignInWith,
                             style: TextStyle(color: subTextColor, fontSize: 13),
                           ),
                         ),
                         Expanded(child: Divider(color: borderColor)),
                       ],
                     ),
-
                     const SizedBox(height: 24),
-
-                    // ── Social buttons ────────────────────────────
                     Row(
                       children: [
                         Expanded(
@@ -321,10 +308,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 56),
-
-                    // ── Sign up ───────────────────────────────────
                     Center(
                       child: GestureDetector(
                         onTap: () => Navigator.push(
@@ -338,12 +322,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: const TextStyle(fontSize: 14),
                             children: [
                               TextSpan(
-                                text: "Don't have an account? ",
+                                text: l.noAccount,
                                 style: TextStyle(color: subTextColor),
                               ),
-                              const TextSpan(
-                                text: 'Sign up',
-                                style: TextStyle(
+                              TextSpan(
+                                text: l.signUpLink,
+                                style: const TextStyle(
                                   color: Color(0xFF2D3A8C),
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -353,7 +337,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 32),
                   ],
                 ),

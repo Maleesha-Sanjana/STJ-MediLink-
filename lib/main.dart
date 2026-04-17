@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/app_localizations.dart';
 import 'firebase_options.dart';
 import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
@@ -10,13 +12,17 @@ import 'screens/dashboards/ambulance_dashboard.dart';
 import 'screens/dashboards/admin_dashboard.dart';
 import 'services/user_service.dart';
 import 'theme/theme_provider.dart';
+import 'theme/locale_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => LocaleProvider()),
+      ],
       child: const MyApp(),
     ),
   );
@@ -28,10 +34,19 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
+    final localeProvider = context.watch<LocaleProvider>();
     return MaterialApp(
       title: 'STJ MediLink\u207A',
       debugShowCheckedModeBanner: false,
       themeMode: themeProvider.themeMode,
+      locale: localeProvider.locale,
+      supportedLocales: const [Locale('en'), Locale('si'), Locale('ta')],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF2D3A8C),
@@ -55,7 +70,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// ── Auth gate: checks Firebase Auth + Firestore role ─────────────────────────
+// ── Auth gate ─────────────────────────────────────────────────────────────────
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -69,13 +84,9 @@ class AuthGate extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-
-        // Not logged in → show login
         if (!snapshot.hasData || snapshot.data == null) {
           return const LoginScreen();
         }
-
-        // Logged in → fetch role from Firestore
         return FutureBuilder(
           future: UserService().getUser(snapshot.data!.uid),
           builder: (context, userSnap) {
@@ -84,10 +95,8 @@ class AuthGate extends StatelessWidget {
                 body: Center(child: CircularProgressIndicator()),
               );
             }
-
             final user = userSnap.data;
             if (user == null) return const LoginScreen();
-
             switch (user.role) {
               case 'admin':
                 return const AdminDashboard();

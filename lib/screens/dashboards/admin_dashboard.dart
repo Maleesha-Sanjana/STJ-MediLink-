@@ -3,6 +3,8 @@ import '../../models/app_user.dart';
 import '../../services/auth_service.dart';
 import '../../services/user_service.dart';
 import '../../theme/theme_toggle_button.dart';
+import '../../theme/language_toggle_button.dart';
+import '../../l10n/app_localizations.dart';
 import '../login_screen.dart';
 
 class AdminDashboard extends StatefulWidget {
@@ -62,6 +64,7 @@ class _AdminDashboardState extends State<AdminDashboard>
         ),
         actions: [
           const ThemeToggleButton(),
+          const LanguageToggleButton(),
           IconButton(
             icon: const Icon(Icons.logout_rounded),
             tooltip: 'Sign out',
@@ -79,10 +82,19 @@ class _AdminDashboardState extends State<AdminDashboard>
         ],
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(icon: Icon(Icons.emergency_rounded), text: 'Ambulance'),
-            Tab(icon: Icon(Icons.admin_panel_settings_rounded), text: 'Admins'),
-            Tab(icon: Icon(Icons.people_rounded), text: 'Patients'),
+          tabs: [
+            Tab(
+              icon: const Icon(Icons.emergency_rounded),
+              text: AppLocalizations.of(context)!.ambulance,
+            ),
+            Tab(
+              icon: const Icon(Icons.admin_panel_settings_rounded),
+              text: AppLocalizations.of(context)!.admins,
+            ),
+            Tab(
+              icon: const Icon(Icons.people_rounded),
+              text: AppLocalizations.of(context)!.patients,
+            ),
           ],
         ),
         elevation: 0,
@@ -101,9 +113,9 @@ class _AdminDashboardState extends State<AdminDashboard>
             ),
             backgroundColor: const Color(0xFF2D3A8C),
             icon: const Icon(Icons.person_add_rounded, color: Colors.white),
-            label: const Text(
-              'Create Account',
-              style: TextStyle(
+            label: Text(
+              AppLocalizations.of(context)!.createAccount,
+              style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
               ),

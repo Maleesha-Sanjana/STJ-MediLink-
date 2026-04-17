@@ -1,0 +1,151 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Sinhala Sinhalese (`si`).
+class AppLocalizationsSi extends AppLocalizations {
+  AppLocalizationsSi([String locale = 'si']) : super(locale);
+
+  @override
+  String get appName => 'STJ MediLink';
+
+  @override
+  String get loginTitle => 'ඔබේ ගිණුමට පිවිසෙන්න';
+
+  @override
+  String get signupTitle => 'ඔබේ ගිණුම සාදන්න';
+
+  @override
+  String get email => 'විද්‍යුත් තැපෑල';
+
+  @override
+  String get password => 'මුරපදය';
+
+  @override
+  String get confirmPassword => 'මුරපදය තහවුරු කරන්න';
+
+  @override
+  String get contactNumber => 'දුරකථන අංකය';
+
+  @override
+  String get signIn => 'පිවිසෙන්න';
+
+  @override
+  String get signUp => 'ලියාපදිංචි වන්න';
+
+  @override
+  String get orSignInWith => '- හෝ මෙමගින් පිවිසෙන්න -';
+
+  @override
+  String get orSignUpWith => '- හෝ මෙමගින් ලියාපදිංචි වන්න -';
+
+  @override
+  String get noAccount => 'ගිණුමක් නැද්ද? ';
+
+  @override
+  String get signUpLink => 'ලියාපදිංචි වන්න';
+
+  @override
+  String get alreadyAccount => 'දැනටමත් ගිණුමක් තිබේද? ';
+
+  @override
+  String get signInLink => 'පිවිසෙන්න';
+
+  @override
+  String get signInWithPhone => 'දුරකථනයෙන් පිවිසෙන්න';
+
+  @override
+  String get enterOtp => 'OTP ඇතුළු කරන්න';
+
+  @override
+  String get sendOtp => 'OTP යවන්න';
+
+  @override
+  String get verifyOtp => 'OTP තහවුරු කරන්න';
+
+  @override
+  String get otpSent => 'OTP යවන ලදී!';
+
+  @override
+  String get changeNumberResend => 'අංකය වෙනස් කරන්න / OTP නැවත යවන්න';
+
+  @override
+  String get welcome => 'සාදරයෙන් පිළිගනිමු!';
+
+  @override
+  String get patientDashboard => 'රෝගී උපකරණ පුවරුව';
+
+  @override
+  String get welcomePatient => 'සාදරයෙන් පිළිගනිමු, රෝගියා!';
+
+  @override
+  String get ambulanceDashboard => 'ගිලන් රථ උපකරණ පුවරුව';
+
+  @override
+  String get welcomeDriver => 'සාදරයෙන් පිළිගනිමු, රියදුරු!';
+
+  @override
+  String get adminDashboard => 'පරිපාලක උපකරණ පුවරුව';
+
+  @override
+  String get welcomeAdmin => 'සාදරයෙන් පිළිගනිමු, පරිපාලක!';
+
+  @override
+  String get signOut => 'ඉවත් වන්න';
+
+  @override
+  String get createAccount => 'ගිණුම සාදන්න';
+
+  @override
+  String get ambulance => 'ගිලන් රථ';
+
+  @override
+  String get admins => 'පරිපාලකයින්';
+
+  @override
+  String get patients => 'රෝගීන්';
+
+  @override
+  String get fullName => 'සම්පූර්ණ නම';
+
+  @override
+  String get phoneNumber => 'දුරකථන අංකය';
+
+  @override
+  String get newPassword => 'නව මුරපදය (හිස් නම් වෙනස් නොවේ)';
+
+  @override
+  String get role => 'භූමිකාව';
+
+  @override
+  String get save => 'සුරකින්න';
+
+  @override
+  String get cancel => 'අවලංගු කරන්න';
+
+  @override
+  String get create => 'සාදන්න';
+
+  @override
+  String get edit => 'සංස්කරණය';
+
+  @override
+  String get delete => 'මකන්න';
+
+  @override
+  String get deleteAccount => 'ගිණුම මකන්න';
+
+  @override
+  String get accountUpdated => 'ගිණුම සාර්ථකව යාවත්කාලීන කරන ලදී';
+
+  @override
+  String get accountCreated => 'ගිණුම සාදන ලදී!';
+
+  @override
+  String get accountDeleted => 'ගිණුම මකා දමන ලදී';
+
+  @override
+  String get patient => 'රෝගියා';
+}

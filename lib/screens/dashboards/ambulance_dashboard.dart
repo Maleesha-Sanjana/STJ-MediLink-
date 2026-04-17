@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../../theme/theme_toggle_button.dart';
+import '../../theme/language_toggle_button.dart';
+import '../../l10n/app_localizations.dart';
 import '../login_screen.dart';
 
 class AmbulanceDashboard extends StatelessWidget {
@@ -40,6 +42,7 @@ class AmbulanceDashboard extends StatelessWidget {
         ),
         actions: [
           const ThemeToggleButton(),
+          const LanguageToggleButton(),
           IconButton(
             icon: const Icon(Icons.logout_rounded),
             tooltip: 'Sign out',
@@ -58,23 +61,35 @@ class AmbulanceDashboard extends StatelessWidget {
         elevation: 0,
         backgroundColor: Colors.transparent,
       ),
-      body: const Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.emergency_rounded, size: 64, color: Colors.red),
-            SizedBox(height: 16),
-            Text(
-              'Ambulance Dashboard',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+      body: Builder(
+        builder: (context) {
+          final l = AppLocalizations.of(context)!;
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.emergency_rounded,
+                  size: 64,
+                  color: Colors.red,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l.ambulanceDashboard,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l.welcomeDriver,
+                  style: const TextStyle(fontSize: 15, color: Colors.grey),
+                ),
+              ],
             ),
-            SizedBox(height: 8),
-            Text(
-              'Welcome, Driver!',
-              style: TextStyle(fontSize: 15, color: Colors.grey),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

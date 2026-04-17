@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../theme/theme_toggle_button.dart';
+import '../theme/language_toggle_button.dart';
 import '../services/auth_service.dart';
 import '../services/auth_error.dart';
 import '../main.dart';
 import 'phone_auth_screen.dart';
+import '../l10n/app_localizations.dart';
 
 // Multicolor Google "G" SVG
 const _googleGSvg = '''
@@ -121,6 +123,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
     final subTextColor = isDark ? Colors.white60 : const Color(0xFF888888);
@@ -136,7 +139,7 @@ class _SignupScreenState extends State<SignupScreen> {
           children: [
             // ── Top bar: back arrow + theme toggle ────────────────
             Padding(
-              padding: const EdgeInsets.only(left: 4, right: 8, top: 4),
+              padding: const EdgeInsets.only(left: 4, right: 4, top: 4),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -146,7 +149,14 @@ class _SignupScreenState extends State<SignupScreen> {
                     constraints: const BoxConstraints(),
                     onPressed: () => Navigator.pop(context),
                   ),
-                  const ThemeToggleButton(),
+                  const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ThemeToggleButton(),
+                      LanguageToggleButton(),
+                      SizedBox(width: 4),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -196,9 +206,8 @@ class _SignupScreenState extends State<SignupScreen> {
 
                     const SizedBox(height: 40),
 
-                    // ── Heading ───────────────────────────────────
                     Text(
-                      'Create your Account',
+                      l.signupTitle,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -208,10 +217,9 @@ class _SignupScreenState extends State<SignupScreen> {
 
                     const SizedBox(height: 24),
 
-                    // ── Email ─────────────────────────────────────
                     _buildTextField(
                       controller: _emailController,
-                      hint: 'Email',
+                      hint: l.email,
                       keyboardType: TextInputType.emailAddress,
                       prefixIconData: Icons.mail_outline_rounded,
                       fieldFill: fieldFill,
@@ -220,10 +228,9 @@ class _SignupScreenState extends State<SignupScreen> {
 
                     const SizedBox(height: 16),
 
-                    // ── Contact Number ────────────────────────────
                     _buildTextField(
                       controller: _contactController,
-                      hint: 'Contact Number',
+                      hint: l.contactNumber,
                       keyboardType: TextInputType.phone,
                       prefixIconData: Icons.phone_outlined,
                       fieldFill: fieldFill,
@@ -232,10 +239,9 @@ class _SignupScreenState extends State<SignupScreen> {
 
                     const SizedBox(height: 16),
 
-                    // ── Password ──────────────────────────────────
                     _buildTextField(
                       controller: _passwordController,
-                      hint: 'Password',
+                      hint: l.password,
                       obscure: _obscurePassword,
                       prefixIconData: Icons.lock_outline_rounded,
                       fieldFill: fieldFill,
@@ -256,10 +262,9 @@ class _SignupScreenState extends State<SignupScreen> {
 
                     const SizedBox(height: 16),
 
-                    // ── Confirm Password ──────────────────────────
                     _buildTextField(
                       controller: _confirmPasswordController,
-                      hint: 'Confirm Password',
+                      hint: l.confirmPassword,
                       obscure: _obscureConfirm,
                       prefixIconData: Icons.lock_outline_rounded,
                       fieldFill: fieldFill,
@@ -279,7 +284,6 @@ class _SignupScreenState extends State<SignupScreen> {
 
                     const SizedBox(height: 28),
 
-                    // ── Sign Up button ────────────────────────────
                     SizedBox(
                       height: 54,
                       child: ElevatedButton(
@@ -301,9 +305,9 @@ class _SignupScreenState extends State<SignupScreen> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text(
-                                'Sign up',
-                                style: TextStyle(
+                            : Text(
+                                l.signUp,
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -313,14 +317,13 @@ class _SignupScreenState extends State<SignupScreen> {
 
                     const SizedBox(height: 40),
 
-                    // ── Divider ───────────────────────────────────
                     Row(
                       children: [
                         Expanded(child: Divider(color: borderColor)),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(
-                            '- Or sign up with -',
+                            l.orSignUpWith,
                             style: TextStyle(color: subTextColor, fontSize: 13),
                           ),
                         ),
@@ -330,7 +333,6 @@ class _SignupScreenState extends State<SignupScreen> {
 
                     const SizedBox(height: 24),
 
-                    // ── Social buttons ────────────────────────────
                     Row(
                       children: [
                         Expanded(
@@ -378,7 +380,6 @@ class _SignupScreenState extends State<SignupScreen> {
 
                     const SizedBox(height: 40),
 
-                    // ── Already have account ──────────────────────
                     Center(
                       child: GestureDetector(
                         onTap: () => Navigator.pop(context),
@@ -387,12 +388,12 @@ class _SignupScreenState extends State<SignupScreen> {
                             style: const TextStyle(fontSize: 14),
                             children: [
                               TextSpan(
-                                text: 'Already have an account? ',
+                                text: l.alreadyAccount,
                                 style: TextStyle(color: subTextColor),
                               ),
-                              const TextSpan(
-                                text: 'Sign in',
-                                style: TextStyle(
+                              TextSpan(
+                                text: l.signInLink,
+                                style: const TextStyle(
                                   color: Color(0xFF2D3A8C),
                                   fontWeight: FontWeight.w700,
                                 ),
