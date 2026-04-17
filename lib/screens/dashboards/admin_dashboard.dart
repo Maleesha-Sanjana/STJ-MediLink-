@@ -19,7 +19,7 @@ class _AdminDashboardState extends State<AdminDashboard>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -82,30 +82,41 @@ class _AdminDashboardState extends State<AdminDashboard>
           tabs: const [
             Tab(icon: Icon(Icons.emergency_rounded), text: 'Ambulance'),
             Tab(icon: Icon(Icons.admin_panel_settings_rounded), text: 'Admins'),
+            Tab(icon: Icon(Icons.people_rounded), text: 'Patients'),
           ],
         ),
         elevation: 0,
         backgroundColor: Colors.transparent,
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showDialog(
-          context: context,
-          builder: (_) => _CreateUserDialog(
-            role: _tabController.index == 0 ? 'ambulance' : 'admin',
-          ),
-        ),
-        backgroundColor: const Color(0xFF2D3A8C),
-        icon: const Icon(Icons.person_add_rounded, color: Colors.white),
-        label: const Text(
-          'Create Account',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-        ),
+      floatingActionButton: AnimatedBuilder(
+        animation: _tabController,
+        builder: (context, _) {
+          if (_tabController.index == 2) return const SizedBox.shrink();
+          return FloatingActionButton.extended(
+            onPressed: () => showDialog(
+              context: context,
+              builder: (_) => _CreateUserDialog(
+                role: _tabController.index == 0 ? 'ambulance' : 'admin',
+              ),
+            ),
+            backgroundColor: const Color(0xFF2D3A8C),
+            icon: const Icon(Icons.person_add_rounded, color: Colors.white),
+            label: const Text(
+              'Create Account',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          );
+        },
       ),
       body: TabBarView(
         controller: _tabController,
         children: [
           _UserList(role: 'ambulance'),
           _UserList(role: 'admin'),
+          _PatientList(),
         ],
       ),
     );
@@ -157,6 +168,139 @@ class _UserList extends StatelessWidget {
               _UserCard(user: users[i], isDark: isDark),
         );
       },
+    );
+  }
+}
+
+// ── Patient list (read-only) ──────────────────────────────────────────────────
+
+class _PatientList extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return StreamBuilder<List<AppUser>>(
+      stream: UserService().streamUsersByRole('patient'),
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final patients = snap.data ?? [];
+        if (patients.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.people_rounded,
+                  size: 56,
+                  color: Colors.grey.shade400,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'No patients yet',
+                  style: TextStyle(color: Colors.grey.shade500, fontSize: 15),
+                ),
+              ],
+            ),
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: patients.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          itemBuilder: (context, i) =>
+              _PatientCard(user: patients[i], isDark: isDark),
+        );
+      },
+    );
+  }
+}
+
+class _PatientCard extends StatelessWidget {
+  final AppUser user;
+  final bool isDark;
+  const _PatientCard({required this.user, required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDark ? const Color(0xFF333333) : const Color(0xFFE8E8E8),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: const Color(0xFFE8EAF6),
+            child: const Icon(
+              Icons.person_rounded,
+              color: Color(0xFF2D3A8C),
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  user.displayName?.isNotEmpty == true
+                      ? user.displayName!
+                      : user.email,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                    color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                  ),
+                ),
+                if (user.displayName?.isNotEmpty == true)
+                  Text(
+                    user.email,
+                    style: const TextStyle(
+                      color: Color(0xFFAAAAAA),
+                      fontSize: 12,
+                    ),
+                  ),
+                if (user.phone?.isNotEmpty == true)
+                  Text(
+                    user.phone!,
+                    style: const TextStyle(
+                      color: Color(0xFFAAAAAA),
+                      fontSize: 12,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          // Read-only badge
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8EAF6),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: const Text(
+              'Patient',
+              style: TextStyle(
+                color: Color(0xFF2D3A8C),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
