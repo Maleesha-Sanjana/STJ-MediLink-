@@ -324,6 +324,15 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
       );
       return;
     }
+    if (_phoneController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Phone number is required'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
     if (_passwordController.text.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -376,9 +385,16 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
                 ? Icons.emergency_rounded
                 : Icons.admin_panel_settings_rounded,
             color: isAmbulance ? Colors.red : const Color(0xFF2D3A8C),
+            size: 22,
           ),
           const SizedBox(width: 8),
-          Text('Create ${isAmbulance ? 'Ambulance' : 'Admin'} Account'),
+          Flexible(
+            child: Text(
+              'Create ${isAmbulance ? 'Ambulance' : 'Admin'} Account',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
       content: SingleChildScrollView(
@@ -400,7 +416,7 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
             const SizedBox(height: 12),
             _field(
               controller: _phoneController,
-              hint: 'Phone (optional)',
+              hint: 'Phone Number',
               icon: Icons.phone_outlined,
               keyboard: TextInputType.phone,
             ),
