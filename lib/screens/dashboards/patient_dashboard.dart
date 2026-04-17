@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../../theme/theme_toggle_button.dart';
+import '../../theme/language_toggle_button.dart';
+import '../../l10n/app_localizations.dart';
 import '../login_screen.dart';
 
 class PatientDashboard extends StatelessWidget {
@@ -40,6 +42,7 @@ class PatientDashboard extends StatelessWidget {
         ),
         actions: [
           const ThemeToggleButton(),
+          const LanguageToggleButton(),
           IconButton(
             icon: const Icon(Icons.logout_rounded),
             tooltip: 'Sign out',
@@ -58,27 +61,35 @@ class PatientDashboard extends StatelessWidget {
         elevation: 0,
         backgroundColor: Colors.transparent,
       ),
-      body: const Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.personal_injury_rounded,
-              size: 64,
-              color: Color(0xFF2D3A8C),
+      body: Builder(
+        builder: (context) {
+          final l = AppLocalizations.of(context)!;
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.personal_injury_rounded,
+                  size: 64,
+                  color: Color(0xFF2D3A8C),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l.patientDashboard,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l.welcomePatient,
+                  style: const TextStyle(fontSize: 15, color: Colors.grey),
+                ),
+              ],
             ),
-            SizedBox(height: 16),
-            Text(
-              'Patient Dashboard',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'Welcome, Patient!',
-              style: TextStyle(fontSize: 15, color: Colors.grey),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

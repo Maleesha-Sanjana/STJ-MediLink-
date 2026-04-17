@@ -5,6 +5,8 @@ import '../services/user_service.dart';
 import '../services/auth_error.dart';
 import '../main.dart';
 import '../theme/theme_toggle_button.dart';
+import '../theme/language_toggle_button.dart';
+import '../l10n/app_localizations.dart';
 
 class PhoneAuthScreen extends StatefulWidget {
   const PhoneAuthScreen({super.key});
@@ -141,6 +143,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
     final fieldFill = isDark ? const Color(0xFF1E1E1E) : Colors.white;
@@ -153,7 +156,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 4, right: 8, top: 4),
+              padding: const EdgeInsets.only(left: 4, right: 4, top: 4),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -163,7 +166,14 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                     constraints: const BoxConstraints(),
                     onPressed: () => Navigator.pop(context),
                   ),
-                  const ThemeToggleButton(),
+                  const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ThemeToggleButton(),
+                      LanguageToggleButton(),
+                      SizedBox(width: 4),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -212,7 +222,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                     const SizedBox(height: 48),
 
                     Text(
-                      _codeSent ? 'Enter OTP' : 'Sign in with Phone',
+                      _codeSent ? l.enterOtp : l.signInWithPhone,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -318,7 +328,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                                 ),
                               )
                             : Text(
-                                _codeSent ? 'Verify OTP' : 'Send OTP',
+                                _codeSent ? l.verifyOtp : l.sendOtp,
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -337,8 +347,8 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                                   _codeSent = false;
                                   _otpController.clear();
                                 }),
-                          child: const Text(
-                            'Change number / Resend OTP',
+                          child: Text(
+                            l.changeNumberResend,
                             style: TextStyle(
                               color: Color(0xFF2D3A8C),
                               fontWeight: FontWeight.w600,
