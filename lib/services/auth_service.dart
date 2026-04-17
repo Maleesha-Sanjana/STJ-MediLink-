@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'user_service.dart';
 
@@ -108,7 +109,38 @@ class AuthService {
     }
   }
 
-  // ── Sign Out ──────────────────────────────────────────────────────────────
+  // ── Admin: create ambulance or admin account ─────────────────────────────
+  // Uses a secondary FirebaseAuth instance so admin stays signed in
+  Future<void> createAccountByAdmin({
+    required String email,
+    required String password,
+    required String role,
+    String? displayName,
+    String? phone,
+  }) async {
+    // Create auth user via REST (doesn't affect current session)
+    final secondaryApp = await Firebase.initializeApp(
+      name: 'secondary_${DateTime.now().millisecondsSinceEpoch}',
+      options: Firebase.app().options,
+    );
+    try {
+      final secondaryAuth = FirebaseAuth.instanceFor(app: secondaryApp);
+      final cred = await secondaryAuth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      await _userService.createUser(
+        uid: cred.user!.uid,
+        email: email.trim(),
+        phone: phone,
+        role: role,
+        displayName: displayName,
+      );
+    } finally {
+      await secondaryApp.delete();
+    }
+  }
+
   Future<void> signOut() async {
     await _googleSignIn.signOut();
     await _auth.signOut();
