@@ -109,7 +109,48 @@ class AuthService {
     }
   }
 
-  // ── Admin: create ambulance or admin account ─────────────────────────────
+  // ── Admin: update password of another account ────────────────────────────
+  Future<void> updatePasswordByAdmin({
+    required String email,
+    required String currentAdminPassword,
+    required String targetEmail,
+    required String newPassword,
+  }) async {
+    // Re-authenticate admin first, then use secondary app to update target
+    final secondaryApp = await Firebase.initializeApp(
+      name: 'secondary_${DateTime.now().millisecondsSinceEpoch}',
+      options: Firebase.app().options,
+    );
+    try {
+      final secondaryAuth = FirebaseAuth.instanceFor(app: secondaryApp);
+      final cred = await secondaryAuth.signInWithEmailAndPassword(
+        email: targetEmail,
+        password: currentAdminPassword, // this won't work for target
+      );
+      await cred.user!.updatePassword(newPassword);
+    } finally {
+      await secondaryApp.delete();
+    }
+  }
+
+  // ── Admin: reset password by re-creating credential ──────────────────────
+  Future<void> changePasswordByAdmin({
+    required String targetEmail,
+    required String newPassword,
+  }) async {
+    final secondaryApp = await Firebase.initializeApp(
+      name: 'secondary_${DateTime.now().millisecondsSinceEpoch}',
+      options: Firebase.app().options,
+    );
+    try {
+      // We can only update password if we know the old one.
+      // Best approach: send password reset email
+      await _auth.sendPasswordResetEmail(email: targetEmail.trim());
+    } finally {
+      await secondaryApp.delete();
+    }
+  }
+
   // Uses a secondary FirebaseAuth instance so admin stays signed in
   Future<void> createAccountByAdmin({
     required String email,

@@ -28,9 +28,20 @@ class UserService {
     return AppUser.fromMap(uid, doc.data()!);
   }
 
-  // ── Update role ───────────────────────────────────────────────────────────
-  Future<void> setRole(String uid, String role) async {
-    await _db.collection('users').doc(uid).update({'role': role});
+  // ── Update user details ───────────────────────────────────────────────────
+  Future<void> updateUser(
+    String uid, {
+    String? displayName,
+    String? phone,
+    String? email,
+    String? role,
+  }) async {
+    final data = <String, dynamic>{};
+    if (displayName != null) data['displayName'] = displayName;
+    if (phone != null) data['phone'] = phone;
+    if (email != null) data['email'] = email;
+    if (role != null) data['role'] = role;
+    await _db.collection('users').doc(uid).update(data);
   }
 
   // ── Delete user doc ───────────────────────────────────────────────────────
@@ -43,7 +54,6 @@ class UserService {
     return _db
         .collection('users')
         .where('role', isEqualTo: role)
-        .orderBy('createdAt', descending: true)
         .snapshots()
         .map(
           (snap) =>

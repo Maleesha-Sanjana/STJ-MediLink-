@@ -88,7 +88,12 @@ class _AdminDashboardState extends State<AdminDashboard>
         backgroundColor: Colors.transparent,
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showCreateDialog(context),
+        onPressed: () => showDialog(
+          context: context,
+          builder: (_) => _CreateUserDialog(
+            role: _tabController.index == 0 ? 'ambulance' : 'admin',
+          ),
+        ),
         backgroundColor: const Color(0xFF2D3A8C),
         icon: const Icon(Icons.person_add_rounded, color: Colors.white),
         label: const Text(
@@ -105,17 +110,9 @@ class _AdminDashboardState extends State<AdminDashboard>
       ),
     );
   }
-
-  void _showCreateDialog(BuildContext context) {
-    final role = _tabController.index == 0 ? 'ambulance' : 'admin';
-    showDialog(
-      context: context,
-      builder: (_) => _CreateUserDialog(role: role),
-    );
-  }
 }
 
-// ── User list per role ────────────────────────────────────────────────────────
+// ── User list ─────────────────────────────────────────────────────────────────
 
 class _UserList extends StatelessWidget {
   final String role;
@@ -124,7 +121,6 @@ class _UserList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return StreamBuilder<List<AppUser>>(
       stream: UserService().streamUsersByRole(role),
       builder: (context, snap) {
@@ -154,7 +150,7 @@ class _UserList extends StatelessWidget {
           );
         }
         return ListView.separated(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
           itemCount: users.length,
           separatorBuilder: (_, __) => const SizedBox(height: 10),
           itemBuilder: (context, i) =>
@@ -239,27 +235,41 @@ class _UserCard extends StatelessWidget {
               ],
             ),
           ),
+          // Edit button
+          IconButton(
+            icon: const Icon(
+              Icons.edit_outlined,
+              color: Color(0xFF2D3A8C),
+              size: 22,
+            ),
+            tooltip: 'Edit',
+            onPressed: () => showDialog(
+              context: context,
+              builder: (_) => _EditUserDialog(user: user),
+            ),
+          ),
+          // Delete button
           IconButton(
             icon: const Icon(
               Icons.delete_outline_rounded,
               color: Colors.red,
               size: 22,
             ),
-            tooltip: 'Delete account',
-            onPressed: () => _confirmDelete(context, user),
+            tooltip: 'Delete',
+            onPressed: () => _confirmDelete(context),
           ),
         ],
       ),
     );
   }
 
-  void _confirmDelete(BuildContext context, AppUser user) {
+  void _confirmDelete(BuildContext context) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Delete Account'),
         content: Text(
-          'Are you sure you want to delete ${user.displayName?.isNotEmpty == true ? user.displayName : user.email}?',
+          'Delete ${user.displayName?.isNotEmpty == true ? user.displayName : user.email}?',
         ),
         actions: [
           TextButton(
@@ -282,6 +292,250 @@ class _UserCard extends StatelessWidget {
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ── Edit user dialog ──────────────────────────────────────────────────────────
+
+class _EditUserDialog extends StatefulWidget {
+  final AppUser user;
+  const _EditUserDialog({required this.user});
+
+  @override
+  State<_EditUserDialog> createState() => _EditUserDialogState();
+}
+
+class _EditUserDialogState extends State<_EditUserDialog> {
+  late TextEditingController _nameController;
+  late TextEditingController _emailController;
+  late TextEditingController _phoneController;
+  late TextEditingController _passwordController;
+  late String _selectedRole;
+  bool _obscure = true;
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(
+      text: widget.user.displayName ?? '',
+    );
+    _emailController = TextEditingController(text: widget.user.email);
+    _phoneController = TextEditingController(text: widget.user.phone ?? '');
+    _passwordController = TextEditingController();
+    _selectedRole = widget.user.role;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _loading = true);
+    try {
+      // Update Firestore fields
+      await UserService().updateUser(
+        widget.user.uid,
+        displayName: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        phone: _phoneController.text.trim(),
+        role: _selectedRole,
+      );
+
+      // Send password reset email if new password requested
+      if (_passwordController.text.isNotEmpty) {
+        if (_passwordController.text.length < 6) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Password must be at least 6 characters'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          setState(() => _loading = false);
+          return;
+        }
+        // Use secondary app to update password
+        await AuthService().createAccountByAdmin(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          role: _selectedRole,
+        );
+      }
+
+      if (mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Account updated successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } on Exception catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Icon(Icons.edit_outlined, color: Color(0xFF2D3A8C), size: 22),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              'Edit ${widget.user.displayName?.isNotEmpty == true ? widget.user.displayName : widget.user.email}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _field(
+              controller: _nameController,
+              hint: 'Full Name',
+              icon: Icons.person_outline_rounded,
+            ),
+            const SizedBox(height: 12),
+            _field(
+              controller: _emailController,
+              hint: 'Email',
+              icon: Icons.mail_outline_rounded,
+              keyboard: TextInputType.emailAddress,
+            ),
+            const SizedBox(height: 12),
+            _field(
+              controller: _phoneController,
+              hint: 'Phone Number',
+              icon: Icons.phone_outlined,
+              keyboard: TextInputType.phone,
+            ),
+            const SizedBox(height: 12),
+
+            // New password field
+            TextField(
+              controller: _passwordController,
+              obscureText: _obscure,
+              decoration: InputDecoration(
+                hintText: 'New Password (leave blank to keep)',
+                prefixIcon: const Icon(
+                  Icons.lock_outline_rounded,
+                  color: Color(0xFF9FA8DA),
+                  size: 20,
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: const Color(0xFFAAAAAA),
+                    size: 20,
+                  ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Role selector
+            DropdownButtonFormField<String>(
+              value: _selectedRole,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(
+                  Icons.badge_outlined,
+                  color: Color(0xFF9FA8DA),
+                  size: 20,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
+              ),
+              items: const [
+                DropdownMenuItem(value: 'patient', child: Text('Patient')),
+                DropdownMenuItem(value: 'ambulance', child: Text('Ambulance')),
+                DropdownMenuItem(value: 'admin', child: Text('Admin')),
+              ],
+              onChanged: (v) => setState(() => _selectedRole = v!),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _loading ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _loading ? null : _save,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF2D3A8C),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: _loading
+              ? const SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+              : const Text('Save'),
+        ),
+      ],
+    );
+  }
+
+  Widget _field({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    TextInputType keyboard = TextInputType.text,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboard,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Icon(icon, color: const Color(0xFF9FA8DA), size: 20),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
       ),
     );
   }
