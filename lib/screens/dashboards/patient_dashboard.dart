@@ -4,6 +4,7 @@ import '../../theme/theme_toggle_button.dart';
 import '../../theme/language_toggle_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../login_screen.dart';
+import '../emergency_screen.dart';
 
 class PatientDashboard extends StatelessWidget {
   const PatientDashboard({super.key});
@@ -61,6 +62,12 @@ class PatientDashboard extends StatelessWidget {
         elevation: 0,
         backgroundColor: Colors.transparent,
       ),
+      floatingActionButton: _PanicButton(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const EmergencyScreen()),
+        ),
+      ),
       body: Builder(
         builder: (context) {
           final l = AppLocalizations.of(context)!;
@@ -90,6 +97,73 @@ class PatientDashboard extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+// ── Panic button ──────────────────────────────────────────────────────────────
+
+class _PanicButton extends StatefulWidget {
+  final VoidCallback onPressed;
+  const _PanicButton({required this.onPressed});
+
+  @override
+  State<_PanicButton> createState() => _PanicButtonState();
+}
+
+class _PanicButtonState extends State<_PanicButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  late Animation<double> _pulse;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1),
+    )..repeat(reverse: true);
+    _pulse = Tween(
+      begin: 1.0,
+      end: 1.12,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(
+      scale: _pulse,
+      child: SizedBox(
+        width: 72,
+        height: 72,
+        child: FloatingActionButton(
+          onPressed: widget.onPressed,
+          backgroundColor: Colors.red,
+          elevation: 6,
+          shape: const CircleBorder(),
+          child: const Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.emergency_rounded, color: Colors.white, size: 28),
+              Text(
+                'SOS',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
