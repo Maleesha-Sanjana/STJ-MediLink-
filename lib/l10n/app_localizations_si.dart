@@ -147,6 +147,37 @@ class AppLocalizationsSi extends AppLocalizations {
   String get accountDeleted => 'ගිණුම මකා දමන ලදී';
 
   @override
+  String get forgotPassword => 'මුරපදය අමතකද?';
+
+  @override
+  String get resetPassword => 'මුරපදය යළි සකසන්න';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'ඔබේ විද්‍යුත් තැපැල් ලිපිනය ඇතුළු කරන්න, අපි ඔබට මුරපදය යළි සැකසීමේ සබැඳියක් යවන්නෙමු.';
+
+  @override
+  String get sendResetLink => 'යළි සැකසීමේ සබැඳිය යවන්න';
+
+  @override
+  String get resetEmailSent => 'යළි සැකසීමේ විද්‍යුත් තැපෑල යවන ලදී!';
+
+  @override
+  String resetEmailSentDesc(String email) {
+    return 'අපි $email වෙත මුරපදය යළි සැකසීමේ සබැඳියක් යවා ඇත. ඔබේ inbox පරීක්ෂා කරන්න.';
+  }
+
+  @override
+  String get backToLogin => 'පිවිසීමට ආපසු';
+
+  @override
+  String get emailRequired => 'කරුණාකර ඔබේ විද්‍යුත් තැපැල් ලිපිනය ඇතුළු කරන්න';
+
+  @override
+  String get resetLinkSent =>
+      'මුරපදය යළි සැකසීමේ සබැඳිය ඔබේ විද්‍යුත් තැපෑලට යවන ලදී';
+
+  @override
   String get patient => 'රෝගියා';
 
   @override

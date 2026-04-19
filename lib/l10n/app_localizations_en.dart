@@ -147,6 +147,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountDeleted => 'Account deleted';
 
   @override
+  String get forgotPassword => 'Forgot Password?';
+
+  @override
+  String get resetPassword => 'Reset Password';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'Enter your email address and we\'\'ll send you a link to reset your password.';
+
+  @override
+  String get sendResetLink => 'Send Reset Link';
+
+  @override
+  String get resetEmailSent => 'Reset Email Sent!';
+
+  @override
+  String resetEmailSentDesc(String email) {
+    return 'We\'\'ve sent a password reset link to $email. Check your inbox and follow the instructions.';
+  }
+
+  @override
+  String get backToLogin => 'Back to Login';
+
+  @override
+  String get emailRequired => 'Please enter your email address';
+
+  @override
+  String get resetLinkSent => 'Password reset link sent to your email';
+
+  @override
   String get patient => 'Patient';
 
   @override

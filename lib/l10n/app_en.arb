@@ -46,6 +46,20 @@
   "accountUpdated": "Account updated successfully",
   "accountCreated": "account created!",
   "accountDeleted": "Account deleted",
+  "forgotPassword": "Forgot Password?",
+  "resetPassword": "Reset Password",
+  "resetPasswordSubtitle": "Enter your email address and we''ll send you a link to reset your password.",
+  "sendResetLink": "Send Reset Link",
+  "resetEmailSent": "Reset Email Sent!",
+  "resetEmailSentDesc": "We''ve sent a password reset link to {email}. Check your inbox and follow the instructions.",
+  "@resetEmailSentDesc": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "backToLogin": "Back to Login",
+  "emailRequired": "Please enter your email address",
+  "resetLinkSent": "Password reset link sent to your email",
   "patient": "Patient",
   "sosButton": "SOS",
   "yourLocation": "Your location",

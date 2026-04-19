@@ -376,6 +376,60 @@ abstract class AppLocalizations {
   /// **'Account deleted'**
   String get accountDeleted;
 
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address and we\'\'ll send you a link to reset your password.'**
+  String get resetPasswordSubtitle;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reset Link'**
+  String get sendResetLink;
+
+  /// No description provided for @resetEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Email Sent!'**
+  String get resetEmailSent;
+
+  /// No description provided for @resetEmailSentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'\'ve sent a password reset link to {email}. Check your inbox and follow the instructions.'**
+  String resetEmailSentDesc(String email);
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Login'**
+  String get backToLogin;
+
+  /// No description provided for @emailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email address'**
+  String get emailRequired;
+
+  /// No description provided for @resetLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset link sent to your email'**
+  String get resetLinkSent;
+
   /// No description provided for @patient.
   ///
   /// In en, this message translates to:

@@ -46,6 +46,20 @@
   "accountUpdated": "ගිණුම සාර්ථකව යාවත්කාලීන කරන ලදී",
   "accountCreated": "ගිණුම සාදන ලදී!",
   "accountDeleted": "ගිණුම මකා දමන ලදී",
+  "forgotPassword": "මුරපදය අමතකද?",
+  "resetPassword": "මුරපදය යළි සකසන්න",
+  "resetPasswordSubtitle": "ඔබේ විද්‍යුත් තැපැල් ලිපිනය ඇතුළු කරන්න, අපි ඔබට මුරපදය යළි සැකසීමේ සබැඳියක් යවන්නෙමු.",
+  "sendResetLink": "යළි සැකසීමේ සබැඳිය යවන්න",
+  "resetEmailSent": "යළි සැකසීමේ විද්‍යුත් තැපෑල යවන ලදී!",
+  "resetEmailSentDesc": "අපි {email} වෙත මුරපදය යළි සැකසීමේ සබැඳියක් යවා ඇත. ඔබේ inbox පරීක්ෂා කරන්න.",
+  "@resetEmailSentDesc": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "backToLogin": "පිවිසීමට ආපසු",
+  "emailRequired": "කරුණාකර ඔබේ විද්‍යුත් තැපැල් ලිපිනය ඇතුළු කරන්න",
+  "resetLinkSent": "මුරපදය යළි සැකසීමේ සබැඳිය ඔබේ විද්‍යුත් තැපෑලට යවන ලදී",
   "patient": "රෝගියා",
   "sosButton": "SOS",
   "yourLocation": "ඔබේ ස්ථානය",
