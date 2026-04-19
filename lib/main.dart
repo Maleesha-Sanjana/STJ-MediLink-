@@ -66,6 +66,7 @@ class MyApp extends StatelessWidget {
         fontFamily: 'Roboto',
       ),
       home: const SplashScreen(),
+      restorationScopeId: null,
     );
   }
 }

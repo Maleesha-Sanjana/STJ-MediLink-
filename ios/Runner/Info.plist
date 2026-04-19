@@ -13,6 +13,10 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>STJ MediLink needs your location to find nearby ambulances.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>STJ MediLink needs your location to find nearby ambulances.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

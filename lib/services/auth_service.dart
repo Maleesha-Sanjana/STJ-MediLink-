@@ -84,6 +84,8 @@ class AuthService {
   }) async {
     await _auth.verifyPhoneNumber(
       phoneNumber: phoneNumber,
+      forceResendingToken: null,
+      timeout: const Duration(seconds: 60),
       verificationCompleted: onAutoVerified,
       verificationFailed: onFailed,
       codeSent: (id, token) => onCodeSent(id, token),
