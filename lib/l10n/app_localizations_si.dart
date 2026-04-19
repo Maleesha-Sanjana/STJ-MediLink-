@@ -148,4 +148,63 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get patient => 'රෝගියා';
+
+  @override
+  String get sosButton => 'SOS';
+
+  @override
+  String get yourLocation => 'ඔබේ ස්ථානය';
+
+  @override
+  String get locating => 'ස්ථානය සොයමින්...';
+
+  @override
+  String requestAmbulance(String type) {
+    return '$type ගිලන් රථයක් ඉල්ලන්න';
+  }
+
+  @override
+  String get confirmRequest => 'ඉල්ලීම තහවුරු කරන්න';
+
+  @override
+  String ambulanceType(String type) {
+    return 'වර්ගය: $type ගිලන් රථය';
+  }
+
+  @override
+  String price(String price) {
+    return 'මිල: $price';
+  }
+
+  @override
+  String get dispatchMessage => 'ගිලන් රථයක් ඔබේ ස්ථානයට යවනු ලැබේ.';
+
+  @override
+  String get confirm => 'තහවුරු කරන්න';
+
+  @override
+  String helpOnWay(String type) {
+    return '🚑 $type ගිලන් රථය ඉල්ලා ඇත! උදව් එමින් පවතී.';
+  }
+
+  @override
+  String get basicAmbulance => 'මූලික';
+
+  @override
+  String get advancedAmbulance => 'උසස්';
+
+  @override
+  String get icuAmbulance => 'ICU';
+
+  @override
+  String get neonatalAmbulance => 'නවජ';
+
+  @override
+  String get capacity2 => 'රෝගීන් 2';
+
+  @override
+  String get capacity1 => 'රෝගියෙකු 1';
+
+  @override
+  String get capacityInfant => 'ළදරුවෙකු 1';
 }

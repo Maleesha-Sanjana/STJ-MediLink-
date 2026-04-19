@@ -148,4 +148,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get patient => 'Patient';
+
+  @override
+  String get sosButton => 'SOS';
+
+  @override
+  String get yourLocation => 'Your location';
+
+  @override
+  String get locating => 'Locating...';
+
+  @override
+  String requestAmbulance(String type) {
+    return 'Request $type Ambulance';
+  }
+
+  @override
+  String get confirmRequest => 'Confirm Request';
+
+  @override
+  String ambulanceType(String type) {
+    return 'Type: $type Ambulance';
+  }
+
+  @override
+  String price(String price) {
+    return 'Price: $price';
+  }
+
+  @override
+  String get dispatchMessage =>
+      'An ambulance will be dispatched to your location.';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String helpOnWay(String type) {
+    return '🚑 $type ambulance requested! Help is on the way.';
+  }
+
+  @override
+  String get basicAmbulance => 'Basic';
+
+  @override
+  String get advancedAmbulance => 'Advanced';
+
+  @override
+  String get icuAmbulance => 'ICU';
+
+  @override
+  String get neonatalAmbulance => 'Neonatal';
+
+  @override
+  String get capacity2 => '2 patients';
+
+  @override
+  String get capacity1 => '1 patient';
+
+  @override
+  String get capacityInfant => '1 infant';
 }

@@ -148,4 +148,63 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get patient => 'நோயாளி';
+
+  @override
+  String get sosButton => 'SOS';
+
+  @override
+  String get yourLocation => 'உங்கள் இடம்';
+
+  @override
+  String get locating => 'இடம் கண்டறிகிறது...';
+
+  @override
+  String requestAmbulance(String type) {
+    return '$type ஆம்புலன்ஸ் கோரவும்';
+  }
+
+  @override
+  String get confirmRequest => 'கோரிக்கையை உறுதிப்படுத்தவும்';
+
+  @override
+  String ambulanceType(String type) {
+    return 'வகை: $type ஆம்புலன்ஸ்';
+  }
+
+  @override
+  String price(String price) {
+    return 'விலை: $price';
+  }
+
+  @override
+  String get dispatchMessage => 'உங்கள் இடத்திற்கு ஆம்புலன்ஸ் அனுப்பப்படும்.';
+
+  @override
+  String get confirm => 'உறுதிப்படுத்தவும்';
+
+  @override
+  String helpOnWay(String type) {
+    return '🚑 $type ஆம்புலன்ஸ் கோரப்பட்டது! உதவி வருகிறது.';
+  }
+
+  @override
+  String get basicAmbulance => 'அடிப்படை';
+
+  @override
+  String get advancedAmbulance => 'மேம்பட்ட';
+
+  @override
+  String get icuAmbulance => 'ICU';
+
+  @override
+  String get neonatalAmbulance => 'நவஜாதக';
+
+  @override
+  String get capacity2 => '2 நோயாளிகள்';
+
+  @override
+  String get capacity1 => '1 நோயாளி';
+
+  @override
+  String get capacityInfant => '1 குழந்தை';
 }

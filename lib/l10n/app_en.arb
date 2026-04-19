@@ -46,5 +46,42 @@
   "accountUpdated": "Account updated successfully",
   "accountCreated": "account created!",
   "accountDeleted": "Account deleted",
-  "patient": "Patient"
+  "patient": "Patient",
+  "sosButton": "SOS",
+  "yourLocation": "Your location",
+  "locating": "Locating...",
+  "requestAmbulance": "Request {type} Ambulance",
+  "@requestAmbulance": {
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "confirmRequest": "Confirm Request",
+  "ambulanceType": "Type: {type} Ambulance",
+  "@ambulanceType": {
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "price": "Price: {price}",
+  "@price": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "dispatchMessage": "An ambulance will be dispatched to your location.",
+  "confirm": "Confirm",
+  "helpOnWay": "🚑 {type} ambulance requested! Help is on the way.",
+  "@helpOnWay": {
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "basicAmbulance": "Basic",
+  "advancedAmbulance": "Advanced",
+  "icuAmbulance": "ICU",
+  "neonatalAmbulance": "Neonatal",
+  "capacity2": "2 patients",
+  "capacity1": "1 patient",
+  "capacityInfant": "1 infant"
 }
