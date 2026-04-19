@@ -63,16 +63,11 @@ class AuthService {
     return true;
   }
 
-  // ── Apple Sign In → creates Firestore doc if first time ──────────────────
+  // ── Apple Sign In (requires paid Apple Developer account) ────────────────
   Future<void> signInWithApple() async {
-    final cred = await _auth.signInWithProvider(AppleAuthProvider());
-    if (cred.additionalUserInfo?.isNewUser == true) {
-      await _userService.createUser(
-        uid: cred.user!.uid,
-        email: cred.user!.email ?? '',
-        role: 'patient',
-      );
-    }
+    throw UnsupportedError(
+      'Sign in with Apple requires a paid Apple Developer account.',
+    );
   }
 
   // ── Phone OTP ─────────────────────────────────────────────────────────────

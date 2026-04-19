@@ -381,6 +381,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Patient'**
   String get patient;
+
+  /// No description provided for @sosButton.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS'**
+  String get sosButton;
+
+  /// No description provided for @yourLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location'**
+  String get yourLocation;
+
+  /// No description provided for @locating.
+  ///
+  /// In en, this message translates to:
+  /// **'Locating...'**
+  String get locating;
+
+  /// No description provided for @requestAmbulance.
+  ///
+  /// In en, this message translates to:
+  /// **'Request {type} Ambulance'**
+  String requestAmbulance(String type);
+
+  /// No description provided for @confirmRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Request'**
+  String get confirmRequest;
+
+  /// No description provided for @ambulanceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type: {type} Ambulance'**
+  String ambulanceType(String type);
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: {price}'**
+  String price(String price);
+
+  /// No description provided for @dispatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'An ambulance will be dispatched to your location.'**
+  String get dispatchMessage;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @helpOnWay.
+  ///
+  /// In en, this message translates to:
+  /// **'🚑 {type} ambulance requested! Help is on the way.'**
+  String helpOnWay(String type);
+
+  /// No description provided for @basicAmbulance.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic'**
+  String get basicAmbulance;
+
+  /// No description provided for @advancedAmbulance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get advancedAmbulance;
+
+  /// No description provided for @icuAmbulance.
+  ///
+  /// In en, this message translates to:
+  /// **'ICU'**
+  String get icuAmbulance;
+
+  /// No description provided for @neonatalAmbulance.
+  ///
+  /// In en, this message translates to:
+  /// **'Neonatal'**
+  String get neonatalAmbulance;
+
+  /// No description provided for @capacity2.
+  ///
+  /// In en, this message translates to:
+  /// **'2 patients'**
+  String get capacity2;
+
+  /// No description provided for @capacity1.
+  ///
+  /// In en, this message translates to:
+  /// **'1 patient'**
+  String get capacity1;
+
+  /// No description provided for @capacityInfant.
+  ///
+  /// In en, this message translates to:
+  /// **'1 infant'**
+  String get capacityInfant;
 }
 
 class _AppLocalizationsDelegate

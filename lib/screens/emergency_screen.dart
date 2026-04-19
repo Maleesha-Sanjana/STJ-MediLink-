@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
+import '../l10n/app_localizations.dart';
 
 class EmergencyScreen extends StatefulWidget {
   const EmergencyScreen({super.key});
@@ -12,50 +13,50 @@ class EmergencyScreen extends StatefulWidget {
 
 class _EmergencyScreenState extends State<EmergencyScreen> {
   final MapController _mapController = MapController();
-  LatLng _currentLocation = const LatLng(6.9271, 79.8612); // default Colombo
+  LatLng _currentLocation = const LatLng(6.9271, 79.8612);
   bool _locationLoaded = false;
   int _selectedVehicle = 0;
-
-  final List<_AmbulanceType> _vehicles = [
-    _AmbulanceType(
-      name: 'Basic',
-      icon: Icons.emergency_rounded,
-      capacity: '2 patients',
-      price: 'LKR 3,500',
-      stars: '98.4',
-      color: const Color(0xFF2D3A8C),
-    ),
-    _AmbulanceType(
-      name: 'Advanced',
-      icon: Icons.local_hospital_rounded,
-      capacity: '1 patient',
-      price: 'LKR 6,200',
-      stars: '112.1',
-      color: Colors.red,
-    ),
-    _AmbulanceType(
-      name: 'ICU',
-      icon: Icons.monitor_heart_rounded,
-      capacity: '1 patient',
-      price: 'LKR 12,800',
-      stars: '87.3',
-      color: Colors.orange,
-    ),
-    _AmbulanceType(
-      name: 'Neonatal',
-      icon: Icons.child_care_rounded,
-      capacity: '1 infant',
-      price: 'LKR 9,500',
-      stars: '74.6',
-      color: Colors.teal,
-    ),
-  ];
 
   @override
   void initState() {
     super.initState();
     _getLocation();
   }
+
+  List<_AmbulanceType> _buildVehicles(AppLocalizations l) => [
+    _AmbulanceType(
+      name: l.basicAmbulance,
+      icon: Icons.emergency_rounded,
+      capacity: l.capacity2,
+      price: 'LKR 3,500',
+      stars: '98.4',
+      color: const Color(0xFF2D3A8C),
+    ),
+    _AmbulanceType(
+      name: l.advancedAmbulance,
+      icon: Icons.local_hospital_rounded,
+      capacity: l.capacity1,
+      price: 'LKR 6,200',
+      stars: '112.1',
+      color: Colors.red,
+    ),
+    _AmbulanceType(
+      name: l.icuAmbulance,
+      icon: Icons.monitor_heart_rounded,
+      capacity: l.capacity1,
+      price: 'LKR 12,800',
+      stars: '87.3',
+      color: Colors.orange,
+    ),
+    _AmbulanceType(
+      name: l.neonatalAmbulance,
+      icon: Icons.child_care_rounded,
+      capacity: l.capacityInfant,
+      price: 'LKR 9,500',
+      stars: '74.6',
+      color: Colors.teal,
+    ),
+  ];
 
   Future<void> _getLocation() async {
     try {
@@ -64,7 +65,6 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
         permission = await Geolocator.requestPermission();
       }
       if (permission == LocationPermission.deniedForever) return;
-
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
@@ -81,7 +81,9 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final vehicles = _buildVehicles(l);
 
     return Scaffold(
       body: Stack(
@@ -121,20 +123,6 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
             ),
           ),
 
-          // ── My location button ────────────────────────────────
-          Positioned(
-            bottom: 300,
-            right: 16,
-            child: _MapButton(
-              onTap: () => _mapController.move(_currentLocation, 15),
-              child: const Icon(
-                Icons.my_location_rounded,
-                size: 20,
-                color: Color(0xFF2D3A8C),
-              ),
-            ),
-          ),
-
           // ── Your location chip ────────────────────────────────
           Positioned(
             top: MediaQuery.of(context).padding.top + 12,
@@ -155,7 +143,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    _locationLoaded ? 'Your location' : 'Locating...',
+                    _locationLoaded ? l.yourLocation : l.locating,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 13,
@@ -163,6 +151,20 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+
+          // ── Recenter button ───────────────────────────────────
+          Positioned(
+            bottom: 300,
+            right: 16,
+            child: _MapButton(
+              onTap: () => _mapController.move(_currentLocation, 15),
+              child: const Icon(
+                Icons.my_location_rounded,
+                size: 20,
+                color: Color(0xFF2D3A8C),
               ),
             ),
           ),
@@ -189,7 +191,6 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // drag handle
                   Container(
                     margin: const EdgeInsets.only(top: 10),
                     width: 40,
@@ -199,7 +200,6 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-
                   const SizedBox(height: 12),
 
                   // ── Vehicle selector ──────────────────────────
@@ -208,9 +208,9 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: _vehicles.length,
+                      itemCount: vehicles.length,
                       itemBuilder: (context, i) {
-                        final v = _vehicles[i];
+                        final v = vehicles[i];
                         final selected = _selectedVehicle == i;
                         return GestureDetector(
                           onTap: () => setState(() => _selectedVehicle = i),
@@ -287,12 +287,10 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                                 ),
                                 Row(
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       Icons.star_rounded,
                                       size: 11,
-                                      color: selected
-                                          ? Colors.amber
-                                          : Colors.amber,
+                                      color: Colors.amber,
                                     ),
                                     const SizedBox(width: 2),
                                     Text(
@@ -323,7 +321,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                       width: double.infinity,
                       height: 54,
                       child: ElevatedButton(
-                        onPressed: () => _confirmBooking(context),
+                        onPressed: () => _confirmBooking(context, l, vehicles),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2D3A8C),
                           foregroundColor: Colors.white,
@@ -333,7 +331,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Request ${_vehicles[_selectedVehicle].name} Ambulance',
+                          l.requestAmbulance(vehicles[_selectedVehicle].name),
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -353,19 +351,23 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
     );
   }
 
-  void _confirmBooking(BuildContext context) {
-    final v = _vehicles[_selectedVehicle];
+  void _confirmBooking(
+    BuildContext context,
+    AppLocalizations l,
+    List<_AmbulanceType> vehicles,
+  ) {
+    final v = vehicles[_selectedVehicle];
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            Icon(Icons.emergency_rounded, color: Colors.red, size: 24),
+            const Icon(Icons.emergency_rounded, color: Colors.red, size: 24),
             const SizedBox(width: 8),
-            const Text(
-              'Confirm Request',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            Text(
+              l.confirmRequest,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -373,28 +375,26 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Type: ${v.name} Ambulance'),
-            Text('Price: ${v.price}'),
+            Text(l.ambulanceType(v.name)),
+            Text(l.price(v.price)),
             const SizedBox(height: 8),
-            const Text(
-              'An ambulance will be dispatched to your location.',
-              style: TextStyle(color: Colors.grey, fontSize: 13),
+            Text(
+              l.dispatchMessage,
+              style: const TextStyle(color: Colors.grey, fontSize: 13),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(
-                    '🚑 ${v.name} ambulance requested! Help is on the way.',
-                  ),
+                  content: Text(l.helpOnWay(v.name)),
                   backgroundColor: const Color(0xFF2D3A8C),
                   duration: const Duration(seconds: 4),
                 ),
@@ -407,7 +407,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: const Text('Confirm'),
+            child: Text(l.confirm),
           ),
         ],
       ),
@@ -415,7 +415,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
   }
 }
 
-// ── Pulsing location marker ───────────────────────────────────────────────────
+// ── Pulsing marker ────────────────────────────────────────────────────────────
 
 class _PulsingMarker extends StatefulWidget {
   const _PulsingMarker();
@@ -485,7 +485,7 @@ class _PulsingMarkerState extends State<_PulsingMarker>
   }
 }
 
-// ── Circular map button ───────────────────────────────────────────────────────
+// ── Map button ────────────────────────────────────────────────────────────────
 
 class _MapButton extends StatelessWidget {
   final VoidCallback onTap;
