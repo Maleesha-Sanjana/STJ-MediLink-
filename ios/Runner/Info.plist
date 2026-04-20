@@ -17,6 +17,10 @@
 	<string>STJ MediLink needs your location to find nearby ambulances.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>STJ MediLink needs your location to find nearby ambulances.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>STJ MediLink needs access to your photos to set a profile picture.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>STJ MediLink needs camera access to take a profile picture.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
