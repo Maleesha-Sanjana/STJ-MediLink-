@@ -9,6 +9,7 @@ import '../theme/language_toggle_button.dart';
 import '../services/auth_service.dart';
 import '../services/auth_error.dart';
 import '../l10n/app_localizations.dart';
+import 'forgot_password_screen.dart';
 
 // Multicolor Google "G" SVG
 const _googleGSvg = '''
@@ -219,6 +220,29 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 28),
+
+                    // ── Forgot password ───────────────────────────
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ForgotPasswordScreen(),
+                          ),
+                        ),
+                        child: Text(
+                          l.forgotPassword,
+                          style: const TextStyle(
+                            color: Color(0xFF2D3A8C),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
                     SizedBox(
                       height: 54,
                       child: ElevatedButton(

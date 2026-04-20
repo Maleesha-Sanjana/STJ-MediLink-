@@ -147,6 +147,37 @@ class AppLocalizationsTa extends AppLocalizations {
   String get accountDeleted => 'கணக்கு நீக்கப்பட்டது';
 
   @override
+  String get forgotPassword => 'கடவுச்சொல் மறந்துவிட்டதா?';
+
+  @override
+  String get resetPassword => 'கடவுச்சொல்லை மீட்டமைக்கவும்';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும், கடவுச்சொல்லை மீட்டமைக்க இணைப்பை அனுப்புவோம்.';
+
+  @override
+  String get sendResetLink => 'மீட்டமைப்பு இணைப்பை அனுப்பவும்';
+
+  @override
+  String get resetEmailSent => 'மீட்டமைப்பு மின்னஞ்சல் அனுப்பப்பட்டது!';
+
+  @override
+  String resetEmailSentDesc(String email) {
+    return '$email க்கு கடவுச்சொல் மீட்டமைப்பு இணைப்பை அனுப்பியுள்ளோம். உங்கள் inbox சரிபார்க்கவும்.';
+  }
+
+  @override
+  String get backToLogin => 'உள்நுழைவுக்கு திரும்பவும்';
+
+  @override
+  String get emailRequired => 'உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும்';
+
+  @override
+  String get resetLinkSent =>
+      'கடவுச்சொல் மீட்டமைப்பு இணைப்பு உங்கள் மின்னஞ்சலுக்கு அனுப்பப்பட்டது';
+
+  @override
   String get patient => 'நோயாளி';
 
   @override
