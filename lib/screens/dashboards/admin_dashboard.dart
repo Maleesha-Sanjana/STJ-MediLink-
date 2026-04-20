@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../models/app_user.dart';
 import '../../models/ambulance_vehicle.dart';
+import '../../models/driver.dart';
 import '../../services/auth_service.dart';
 import '../../services/user_service.dart';
 import '../../services/vehicle_service.dart';
+import '../../services/driver_service.dart';
 import '../../theme/theme_toggle_button.dart';
 import '../../theme/language_toggle_button.dart';
 import '../../l10n/app_localizations.dart';
@@ -113,7 +115,7 @@ class _EmployeesTabState extends State<_EmployeesTab>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     _tabController.addListener(() => setState(() {}));
   }
 
@@ -143,6 +145,10 @@ class _EmployeesTabState extends State<_EmployeesTab>
               icon: const Icon(Icons.people_rounded, size: 18),
               text: l.patients,
             ),
+            const Tab(
+              icon: Icon(Icons.drive_eta_rounded, size: 18),
+              text: 'Drivers',
+            ),
           ],
         ),
         Expanded(
@@ -154,6 +160,7 @@ class _EmployeesTabState extends State<_EmployeesTab>
                   _UserList(role: 'ambulance'),
                   _UserList(role: 'admin'),
                   _PatientList(),
+                  const _DriverList(),
                 ],
               ),
               if (_tabController.index != 2)
@@ -162,19 +169,32 @@ class _EmployeesTabState extends State<_EmployeesTab>
                   right: 16,
                   child: FloatingActionButton.extended(
                     heroTag: 'emp_fab',
-                    onPressed: () => showDialog(
-                      context: context,
-                      builder: (_) => _CreateUserDialog(
-                        role: _tabController.index == 0 ? 'ambulance' : 'admin',
-                      ),
-                    ),
+                    onPressed: () {
+                      if (_tabController.index == 3) {
+                        showDialog(
+                          context: context,
+                          builder: (_) => const _DriverDialog(),
+                        );
+                      } else {
+                        showDialog(
+                          context: context,
+                          builder: (_) => _CreateUserDialog(
+                            role: _tabController.index == 0
+                                ? 'ambulance'
+                                : 'admin',
+                          ),
+                        );
+                      }
+                    },
                     backgroundColor: const Color(0xFF2D3A8C),
                     icon: const Icon(
                       Icons.person_add_rounded,
                       color: Colors.white,
                     ),
                     label: Text(
-                      l.createAccount,
+                      _tabController.index == 3
+                          ? 'Add Driver'
+                          : l.createAccount,
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
@@ -373,31 +393,6 @@ class _VehicleCard extends StatelessWidget {
           const SizedBox(height: 10),
           const Divider(height: 1),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              const Icon(
-                Icons.person_outline_rounded,
-                size: 15,
-                color: Color(0xFFAAAAAA),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                vehicle.driverName,
-                style: const TextStyle(fontSize: 13, color: Color(0xFFAAAAAA)),
-              ),
-              const SizedBox(width: 16),
-              const Icon(
-                Icons.phone_outlined,
-                size: 15,
-                color: Color(0xFFAAAAAA),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                vehicle.driverPhone,
-                style: const TextStyle(fontSize: 13, color: Color(0xFFAAAAAA)),
-              ),
-            ],
-          ),
           if (vehicle.notes?.isNotEmpty == true) ...[
             const SizedBox(height: 6),
             Text(
@@ -477,8 +472,6 @@ class _VehicleDialog extends StatefulWidget {
 
 class _VehicleDialogState extends State<_VehicleDialog> {
   late TextEditingController _numberCtrl;
-  late TextEditingController _driverCtrl;
-  late TextEditingController _phoneCtrl;
   late TextEditingController _notesCtrl;
   late String _type;
   late String _status;
@@ -499,8 +492,6 @@ class _VehicleDialogState extends State<_VehicleDialog> {
     super.initState();
     final v = widget.vehicle;
     _numberCtrl = TextEditingController(text: v?.vehicleNumber ?? '');
-    _driverCtrl = TextEditingController(text: v?.driverName ?? '');
-    _phoneCtrl = TextEditingController(text: v?.driverPhone ?? '');
     _notesCtrl = TextEditingController(text: v?.notes ?? '');
     _type = v?.type ?? 'Basic';
     _status = v?.status ?? 'available';
@@ -509,19 +500,15 @@ class _VehicleDialogState extends State<_VehicleDialog> {
   @override
   void dispose() {
     _numberCtrl.dispose();
-    _driverCtrl.dispose();
-    _phoneCtrl.dispose();
     _notesCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
-    if (_numberCtrl.text.isEmpty ||
-        _driverCtrl.text.isEmpty ||
-        _phoneCtrl.text.isEmpty) {
+    if (_numberCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Vehicle number, driver name and phone are required'),
+          content: Text('Vehicle number is required'),
           backgroundColor: Colors.red,
         ),
       );
@@ -532,8 +519,6 @@ class _VehicleDialogState extends State<_VehicleDialog> {
       final data = {
         'vehicleNumber': _numberCtrl.text.trim(),
         'type': _type,
-        'driverName': _driverCtrl.text.trim(),
-        'driverPhone': _phoneCtrl.text.trim(),
         'status': _status,
         'notes': _notesCtrl.text.trim(),
       };
@@ -611,15 +596,6 @@ class _VehicleDialogState extends State<_VehicleDialog> {
                   .map((t) => DropdownMenuItem(value: t, child: Text(t)))
                   .toList(),
               onChanged: (v) => setState(() => _type = v!),
-            ),
-            const SizedBox(height: 12),
-            _f(_driverCtrl, 'Driver Name', Icons.person_outline_rounded),
-            const SizedBox(height: 12),
-            _f(
-              _phoneCtrl,
-              'Driver Phone',
-              Icons.phone_outlined,
-              keyboard: TextInputType.phone,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
@@ -1410,6 +1386,354 @@ class _EditUserDialogState extends State<_EditUserDialog> {
                   ),
                 )
               : const Text('Save'),
+        ),
+      ],
+    );
+  }
+
+  Widget _f(
+    TextEditingController c,
+    String hint,
+    IconData icon, {
+    TextInputType keyboard = TextInputType.text,
+  }) {
+    return TextField(
+      controller: c,
+      keyboardType: keyboard,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Icon(icon, color: const Color(0xFF9FA8DA), size: 20),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
+      ),
+    );
+  }
+}
+
+// ── Driver List ───────────────────────────────────────────────────────────────
+
+class _DriverList extends StatelessWidget {
+  const _DriverList();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return StreamBuilder<List<Driver>>(
+      stream: DriverService().streamDrivers(),
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final drivers = snap.data ?? [];
+        if (drivers.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.drive_eta_rounded,
+                  size: 56,
+                  color: Colors.grey.shade400,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'No drivers added yet',
+                  style: TextStyle(color: Colors.grey.shade500, fontSize: 15),
+                ),
+              ],
+            ),
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+          itemCount: drivers.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          itemBuilder: (context, i) =>
+              _DriverCard(driver: drivers[i], isDark: isDark),
+        );
+      },
+    );
+  }
+}
+
+// ── Driver Card ───────────────────────────────────────────────────────────────
+
+class _DriverCard extends StatelessWidget {
+  final Driver driver;
+  final bool isDark;
+  const _DriverCard({required this.driver, required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDark ? const Color(0xFF333333) : const Color(0xFFE8E8E8),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: Colors.teal.shade50,
+            child: const Icon(
+              Icons.drive_eta_rounded,
+              color: Colors.teal,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  driver.name,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                    color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                  ),
+                ),
+                Text(
+                  driver.phone,
+                  style: const TextStyle(
+                    color: Color(0xFFAAAAAA),
+                    fontSize: 12,
+                  ),
+                ),
+                Text(
+                  'License: ${driver.licenseNumber}',
+                  style: const TextStyle(
+                    color: Color(0xFFAAAAAA),
+                    fontSize: 12,
+                  ),
+                ),
+                if (driver.assignedVehicle?.isNotEmpty == true)
+                  Text(
+                    'Vehicle: ${driver.assignedVehicle}',
+                    style: const TextStyle(
+                      color: Color(0xFF2D3A8C),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.edit_outlined,
+              color: Color(0xFF2D3A8C),
+              size: 22,
+            ),
+            onPressed: () => showDialog(
+              context: context,
+              builder: (_) => _DriverDialog(driver: driver),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: Colors.red,
+              size: 22,
+            ),
+            onPressed: () => _confirmDelete(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Delete Driver'),
+        content: Text('Delete driver ${driver.name}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              await DriverService().deleteDriver(driver.id);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Driver deleted'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Driver Dialog (create/edit) ───────────────────────────────────────────────
+
+class _DriverDialog extends StatefulWidget {
+  final Driver? driver;
+  const _DriverDialog({this.driver});
+  @override
+  State<_DriverDialog> createState() => _DriverDialogState();
+}
+
+class _DriverDialogState extends State<_DriverDialog> {
+  late TextEditingController _nameCtrl;
+  late TextEditingController _phoneCtrl;
+  late TextEditingController _licenseCtrl;
+  late TextEditingController _vehicleCtrl;
+  late TextEditingController _notesCtrl;
+  bool _loading = false;
+
+  bool get _isEdit => widget.driver != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.driver;
+    _nameCtrl = TextEditingController(text: d?.name ?? '');
+    _phoneCtrl = TextEditingController(text: d?.phone ?? '');
+    _licenseCtrl = TextEditingController(text: d?.licenseNumber ?? '');
+    _vehicleCtrl = TextEditingController(text: d?.assignedVehicle ?? '');
+    _notesCtrl = TextEditingController(text: d?.notes ?? '');
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _licenseCtrl.dispose();
+    _vehicleCtrl.dispose();
+    _notesCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_nameCtrl.text.isEmpty ||
+        _phoneCtrl.text.isEmpty ||
+        _licenseCtrl.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Name, phone and license number are required'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      final data = {
+        'name': _nameCtrl.text.trim(),
+        'phone': _phoneCtrl.text.trim(),
+        'licenseNumber': _licenseCtrl.text.trim(),
+        'assignedVehicle': _vehicleCtrl.text.trim(),
+        'notes': _notesCtrl.text.trim(),
+      };
+      if (_isEdit) {
+        await DriverService().updateDriver(widget.driver!.id, data);
+      } else {
+        await DriverService().createDriver(Driver.fromMap('', data));
+      }
+      if (mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_isEdit ? 'Driver updated' : 'Driver added'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } on Exception catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+        );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Row(
+        children: [
+          Icon(
+            _isEdit ? Icons.edit_outlined : Icons.person_add_rounded,
+            color: Colors.teal,
+            size: 22,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            _isEdit ? 'Edit Driver' : 'Add Driver',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _f(_nameCtrl, 'Full Name', Icons.person_outline_rounded),
+            const SizedBox(height: 12),
+            _f(
+              _phoneCtrl,
+              'Phone Number',
+              Icons.phone_outlined,
+              keyboard: TextInputType.phone,
+            ),
+            const SizedBox(height: 12),
+            _f(_licenseCtrl, 'License Number', Icons.badge_outlined),
+            const SizedBox(height: 12),
+            _f(_notesCtrl, 'Notes (optional)', Icons.notes_rounded),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _loading ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _loading ? null : _save,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.teal,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: _loading
+              ? const SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+              : Text(_isEdit ? 'Update' : 'Add'),
         ),
       ],
     );
