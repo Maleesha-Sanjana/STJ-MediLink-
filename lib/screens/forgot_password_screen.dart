@@ -370,6 +370,32 @@ class _SuccessView extends StatelessWidget {
           ),
         ),
 
+        const SizedBox(height: 10),
+
+        // Spam warning
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 14,
+              color: Color(0xFFFFAA00),
+            ),
+            const SizedBox(width: 6),
+            const Flexible(
+              child: Text(
+                "If you don't see it, check your spam or junk folder.",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFFFFAA00),
+                  height: 1.5,
+                ),
+              ),
+            ),
+          ],
+        ),
+
         const SizedBox(height: 12),
 
         // Email chip
