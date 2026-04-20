@@ -1,8 +1,7 @@
-import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import '../theme/theme_toggle_button.dart';
 import '../theme/language_toggle_button.dart';
@@ -48,35 +47,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // ── Pick image from gallery or camera ────────────────────────────────────
   Future<void> _pickImage(ImageSource source) async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(
-      source: source,
-      imageQuality: 70,
-      maxWidth: 512,
-    );
-    if (picked == null) return;
-
-    setState(() => _uploading = true);
     try {
-      final file = File(picked.path);
-      final ref = FirebaseStorage.instance
-          .ref()
-          .child('profile_pictures')
-          .child('${_user!.uid}.jpg');
-      await ref.putFile(file);
-      final url = await ref.getDownloadURL();
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: source,
+        imageQuality: 40, // compress heavily to stay under Firestore 1MB limit
+        maxWidth: 300,
+        maxHeight: 300,
+      );
+      if (picked == null) return;
+
+      setState(() => _uploading = true);
+
+      final bytes = await picked.readAsBytes();
+      final base64Str = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+
+      // Check size — Firestore doc limit is 1MB
+      if (base64Str.length > 900000) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Image too large. Please choose a smaller image.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
 
       await FirebaseFirestore.instance
           .collection('users')
-          .doc(_user.uid)
-          .update({'photoUrl': url});
-      await _user.updatePhotoURL(url);
+          .doc(_user!.uid)
+          .update({'photoUrl': base64Str});
+      await _user.updatePhotoURL(null); // clear Firebase Auth photo URL
 
-      if (mounted) setState(() => _photoUrl = url);
+      if (mounted) setState(() => _photoUrl = base64Str);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Failed: ${e.toString()}'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
+          ),
         );
       }
     } finally {
@@ -232,7 +245,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       radius: 52,
                       backgroundColor: const Color(0xFF2D3A8C),
                       backgroundImage: _photoUrl != null
-                          ? NetworkImage(_photoUrl!)
+                          ? (_photoUrl!.startsWith('data:image')
+                                ? MemoryImage(
+                                    base64Decode(_photoUrl!.split(',').last),
+                                  )
+                                : NetworkImage(_photoUrl!) as ImageProvider)
                           : null,
                       child: _uploading
                           ? const CircularProgressIndicator(
