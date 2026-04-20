@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/app_user.dart';
@@ -812,7 +813,9 @@ class _PatientCard extends StatelessWidget {
                 radius: 22,
                 backgroundColor: const Color(0xFF2D3A8C),
                 backgroundImage: photoUrl != null
-                    ? NetworkImage(photoUrl)
+                    ? (photoUrl.startsWith('data:image')
+                          ? MemoryImage(base64Decode(photoUrl.split(',').last))
+                          : NetworkImage(photoUrl) as ImageProvider)
                     : null,
                 child: photoUrl == null
                     ? Text(
