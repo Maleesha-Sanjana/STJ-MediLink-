@@ -81,10 +81,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get welcomePatient => 'வரவேற்கிறோம், நோயாளி!';
 
   @override
-  String get ambulanceDashboard => 'ஆம்புலன்ஸ் டாஷ்போர்டு';
+  String get ambulanceDashboard => 'EMT டாஷ்போர்டு';
 
   @override
-  String get welcomeDriver => 'வரவேற்கிறோம், ஓட்டுநர்!';
+  String get welcomeDriver => 'வரவேற்கிறோம், EMT!';
 
   @override
   String get adminDashboard => 'நிர்வாக டாஷ்போர்டு';
@@ -99,7 +99,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get createAccount => 'கணக்கு உருவாக்கவும்';
 
   @override
-  String get ambulance => 'ஆம்புலன்ஸ்';
+  String get ambulance => 'EMT';
 
   @override
   String get admins => 'நிர்வாகிகள்';
@@ -208,7 +208,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get dispatchMessage => 'உங்கள் இடத்திற்கு ஆம்புலன்ஸ் அனுப்பப்படும்.';
+  String get dispatchMessage => 'உங்கள் இடத்திற்கு EMT அனுப்பப்படும்.';
 
   @override
   String get confirm => 'உறுதிப்படுத்தவும்';

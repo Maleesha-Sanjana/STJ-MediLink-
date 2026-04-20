@@ -5,8 +5,8 @@ import '../../theme/language_toggle_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../login_screen.dart';
 
-class AmbulanceDashboard extends StatelessWidget {
-  const AmbulanceDashboard({super.key});
+class EmtDashboard extends StatelessWidget {
+  const EmtDashboard({super.key});
 
   @override
   Widget build(BuildContext context) {

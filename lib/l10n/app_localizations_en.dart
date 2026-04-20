@@ -81,10 +81,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomePatient => 'Welcome, Patient!';
 
   @override
-  String get ambulanceDashboard => 'Ambulance Dashboard';
+  String get ambulanceDashboard => 'EMT Dashboard';
 
   @override
-  String get welcomeDriver => 'Welcome, Driver!';
+  String get welcomeDriver => 'Welcome, EMT!';
 
   @override
   String get adminDashboard => 'Admin Dashboard';
@@ -99,7 +99,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccount => 'Create Account';
 
   @override
-  String get ambulance => 'Ambulance';
+  String get ambulance => 'EMT';
 
   @override
   String get admins => 'Admins';
@@ -190,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String requestAmbulance(String type) {
-    return 'Request $type Ambulance';
+    return 'Request $type EMT';
   }
 
   @override
@@ -198,7 +198,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ambulanceType(String type) {
-    return 'Type: $type Ambulance';
+    return 'Type: $type EMT';
   }
 
   @override
@@ -207,15 +207,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dispatchMessage =>
-      'An ambulance will be dispatched to your location.';
+  String get dispatchMessage => 'An EMT will be dispatched to your location.';
 
   @override
   String get confirm => 'Confirm';
 
   @override
   String helpOnWay(String type) {
-    return '🚑 $type ambulance requested! Help is on the way.';
+    return '🚑 $type EMT requested! Help is on the way.';
   }
 
   @override
