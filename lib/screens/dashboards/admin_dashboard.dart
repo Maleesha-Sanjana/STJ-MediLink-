@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../models/app_user.dart';
+import '../../models/ambulance_vehicle.dart';
 import '../../services/auth_service.dart';
 import '../../services/user_service.dart';
+import '../../services/vehicle_service.dart';
 import '../../theme/theme_toggle_button.dart';
 import '../../theme/language_toggle_button.dart';
 import '../../l10n/app_localizations.dart';
@@ -9,30 +11,30 @@ import '../login_screen.dart';
 
 class AdminDashboard extends StatefulWidget {
   const AdminDashboard({super.key});
-
   @override
   State<AdminDashboard> createState() => _AdminDashboardState();
 }
 
 class _AdminDashboardState extends State<AdminDashboard>
     with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+  late TabController _mainTabController;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _mainTabController = TabController(length: 2, vsync: this);
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
+    _mainTabController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
@@ -67,7 +69,7 @@ class _AdminDashboardState extends State<AdminDashboard>
           const LanguageToggleButton(),
           IconButton(
             icon: const Icon(Icons.logout_rounded),
-            tooltip: 'Sign out',
+            tooltip: l.signOut,
             onPressed: () async {
               await AuthService().signOut();
               if (context.mounted) {
@@ -81,61 +83,640 @@ class _AdminDashboardState extends State<AdminDashboard>
           ),
         ],
         bottom: TabBar(
-          controller: _tabController,
-          tabs: [
-            Tab(
-              icon: const Icon(Icons.emergency_rounded),
-              text: AppLocalizations.of(context)!.ambulance,
-            ),
-            Tab(
-              icon: const Icon(Icons.admin_panel_settings_rounded),
-              text: AppLocalizations.of(context)!.admins,
-            ),
-            Tab(
-              icon: const Icon(Icons.people_rounded),
-              text: AppLocalizations.of(context)!.patients,
-            ),
+          controller: _mainTabController,
+          tabs: const [
+            Tab(icon: Icon(Icons.people_alt_rounded), text: 'Employees'),
+            Tab(icon: Icon(Icons.airport_shuttle_rounded), text: 'Vehicles'),
           ],
         ),
         elevation: 0,
         backgroundColor: Colors.transparent,
       ),
-      floatingActionButton: AnimatedBuilder(
-        animation: _tabController,
-        builder: (context, _) {
-          if (_tabController.index == 2) return const SizedBox.shrink();
-          return FloatingActionButton.extended(
+      body: TabBarView(
+        controller: _mainTabController,
+        children: [_EmployeesTab(), _VehiclesTab()],
+      ),
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// EMPLOYEES TAB — nested tabs: Ambulance | Admins | Patients
+// ══════════════════════════════════════════════════════════════════════════════
+
+class _EmployeesTab extends StatefulWidget {
+  @override
+  State<_EmployeesTab> createState() => _EmployeesTabState();
+}
+
+class _EmployeesTabState extends State<_EmployeesTab>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Column(
+      children: [
+        TabBar(
+          controller: _tabController,
+          tabs: [
+            Tab(
+              icon: const Icon(Icons.emergency_rounded, size: 18),
+              text: l.ambulance,
+            ),
+            Tab(
+              icon: const Icon(Icons.admin_panel_settings_rounded, size: 18),
+              text: l.admins,
+            ),
+            Tab(
+              icon: const Icon(Icons.people_rounded, size: 18),
+              text: l.patients,
+            ),
+          ],
+        ),
+        Expanded(
+          child: Stack(
+            children: [
+              TabBarView(
+                controller: _tabController,
+                children: [
+                  _UserList(role: 'ambulance'),
+                  _UserList(role: 'admin'),
+                  _PatientList(),
+                ],
+              ),
+              // FAB only for ambulance/admin tabs
+              if (_tabController.index != 2)
+                Positioned(
+                  bottom: 16,
+                  right: 16,
+                  child: FloatingActionButton.extended(
+                    heroTag: 'emp_fab',
+                    onPressed: () => showDialog(
+                      context: context,
+                      builder: (_) => _CreateUserDialog(
+                        role: _tabController.index == 0 ? 'ambulance' : 'admin',
+                      ),
+                    ),
+                    backgroundColor: const Color(0xFF2D3A8C),
+                    icon: const Icon(
+                      Icons.person_add_rounded,
+                      color: Colors.white,
+                    ),
+                    label: Text(
+                      l.createAccount,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// VEHICLES TAB
+// ══════════════════════════════════════════════════════════════════════════════
+
+class _VehiclesTab extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Stack(
+      children: [
+        StreamBuilder<List<AmbulanceVehicle>>(
+          stream: VehicleService().streamVehicles(),
+          builder: (context, snap) {
+            if (snap.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final vehicles = snap.data ?? [];
+            if (vehicles.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.airport_shuttle_rounded,
+                      size: 56,
+                      color: Colors.grey.shade400,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'No vehicles added yet',
+                      style: TextStyle(
+                        color: Colors.grey.shade500,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+              itemCount: vehicles.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, i) =>
+                  _VehicleCard(vehicle: vehicles[i], isDark: isDark),
+            );
+          },
+        ),
+        Positioned(
+          bottom: 16,
+          right: 16,
+          child: FloatingActionButton.extended(
+            heroTag: 'veh_fab',
             onPressed: () => showDialog(
               context: context,
-              builder: (_) => _CreateUserDialog(
-                role: _tabController.index == 0 ? 'ambulance' : 'admin',
-              ),
+              builder: (_) => const _VehicleDialog(),
             ),
-            backgroundColor: const Color(0xFF2D3A8C),
-            icon: const Icon(Icons.person_add_rounded, color: Colors.white),
-            label: Text(
-              AppLocalizations.of(context)!.createAccount,
-              style: const TextStyle(
+            backgroundColor: Colors.red,
+            icon: const Icon(Icons.add_rounded, color: Colors.white),
+            label: const Text(
+              'Add Vehicle',
+              style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
               ),
             ),
-          );
-        },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Vehicle card ──────────────────────────────────────────────────────────────
+
+class _VehicleCard extends StatelessWidget {
+  final AmbulanceVehicle vehicle;
+  final bool isDark;
+  const _VehicleCard({required this.vehicle, required this.isDark});
+
+  Color get _statusColor {
+    switch (vehicle.status) {
+      case 'on_duty':
+        return Colors.orange;
+      case 'maintenance':
+        return Colors.red;
+      default:
+        return Colors.green;
+    }
+  }
+
+  String get _statusLabel {
+    switch (vehicle.status) {
+      case 'on_duty':
+        return 'On Duty';
+      case 'maintenance':
+        return 'Maintenance';
+      default:
+        return 'Available';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDark ? const Color(0xFF333333) : const Color(0xFFE8E8E8),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      body: TabBarView(
-        controller: _tabController,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _UserList(role: 'ambulance'),
-          _UserList(role: 'admin'),
-          _PatientList(),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2D3A8C).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.airport_shuttle_rounded,
+                  color: Color(0xFF2D3A8C),
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      vehicle.vehicleNumber,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                        color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                      ),
+                    ),
+                    Text(
+                      vehicle.type,
+                      style: const TextStyle(
+                        color: Color(0xFFAAAAAA),
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Status badge
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: _statusColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  _statusLabel,
+                  style: TextStyle(
+                    color: _statusColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Divider(height: 1),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              const Icon(
+                Icons.person_outline_rounded,
+                size: 15,
+                color: Color(0xFFAAAAAA),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                vehicle.driverName,
+                style: const TextStyle(fontSize: 13, color: Color(0xFFAAAAAA)),
+              ),
+              const SizedBox(width: 16),
+              const Icon(
+                Icons.phone_outlined,
+                size: 15,
+                color: Color(0xFFAAAAAA),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                vehicle.driverPhone,
+                style: const TextStyle(fontSize: 13, color: Color(0xFFAAAAAA)),
+              ),
+            ],
+          ),
+          if (vehicle.notes?.isNotEmpty == true) ...[
+            const SizedBox(height: 6),
+            Text(
+              vehicle.notes!,
+              style: const TextStyle(fontSize: 12, color: Color(0xFFAAAAAA)),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton.icon(
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => _VehicleDialog(vehicle: vehicle),
+                ),
+                icon: const Icon(Icons.edit_outlined, size: 16),
+                label: const Text('Edit'),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFF2D3A8C),
+                ),
+              ),
+              const SizedBox(width: 8),
+              TextButton.icon(
+                onPressed: () => _confirmDelete(context),
+                icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                label: const Text('Delete'),
+                style: TextButton.styleFrom(foregroundColor: Colors.red),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Delete Vehicle'),
+        content: Text('Delete vehicle ${vehicle.vehicleNumber}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              await VehicleService().deleteVehicle(vehicle.id);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Vehicle deleted'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
         ],
       ),
     );
   }
 }
 
-// ── User list ─────────────────────────────────────────────────────────────────
+// ── Vehicle create/edit dialog ────────────────────────────────────────────────
+
+class _VehicleDialog extends StatefulWidget {
+  final AmbulanceVehicle? vehicle;
+  const _VehicleDialog({this.vehicle});
+
+  @override
+  State<_VehicleDialog> createState() => _VehicleDialogState();
+}
+
+class _VehicleDialogState extends State<_VehicleDialog> {
+  late TextEditingController _numberCtrl;
+  late TextEditingController _driverCtrl;
+  late TextEditingController _phoneCtrl;
+  late TextEditingController _notesCtrl;
+  late String _type;
+  late String _status;
+  bool _loading = false;
+
+  final _types = ['Basic', 'Advanced', 'ICU', 'Neonatal'];
+  final _statuses = ['available', 'on_duty', 'maintenance'];
+  final _statusLabels = {
+    'available': 'Available',
+    'on_duty': 'On Duty',
+    'maintenance': 'Maintenance',
+  };
+
+  bool get _isEdit => widget.vehicle != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final v = widget.vehicle;
+    _numberCtrl = TextEditingController(text: v?.vehicleNumber ?? '');
+    _driverCtrl = TextEditingController(text: v?.driverName ?? '');
+    _phoneCtrl = TextEditingController(text: v?.driverPhone ?? '');
+    _notesCtrl = TextEditingController(text: v?.notes ?? '');
+    _type = v?.type ?? 'Basic';
+    _status = v?.status ?? 'available';
+  }
+
+  @override
+  void dispose() {
+    _numberCtrl.dispose();
+    _driverCtrl.dispose();
+    _phoneCtrl.dispose();
+    _notesCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_numberCtrl.text.isEmpty ||
+        _driverCtrl.text.isEmpty ||
+        _phoneCtrl.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vehicle number, driver name and phone are required'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      final data = {
+        'vehicleNumber': _numberCtrl.text.trim(),
+        'type': _type,
+        'driverName': _driverCtrl.text.trim(),
+        'driverPhone': _phoneCtrl.text.trim(),
+        'status': _status,
+        'notes': _notesCtrl.text.trim(),
+      };
+      if (_isEdit) {
+        await VehicleService().updateVehicle(widget.vehicle!.id, data);
+      } else {
+        await VehicleService().createVehicle(
+          AmbulanceVehicle.fromMap('', data),
+        );
+      }
+      if (mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_isEdit ? 'Vehicle updated' : 'Vehicle added'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } on Exception catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Row(
+        children: [
+          Icon(
+            _isEdit ? Icons.edit_outlined : Icons.add_rounded,
+            color: const Color(0xFF2D3A8C),
+            size: 22,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            _isEdit ? 'Edit Vehicle' : 'Add Vehicle',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _field(
+              _numberCtrl,
+              'Vehicle Number',
+              Icons.confirmation_number_outlined,
+            ),
+            const SizedBox(height: 12),
+            // Type dropdown
+            DropdownButtonFormField<String>(
+              value: _type,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(
+                  Icons.airport_shuttle_rounded,
+                  color: Color(0xFF9FA8DA),
+                  size: 20,
+                ),
+                labelText: 'Type',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
+              ),
+              items: _types
+                  .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                  .toList(),
+              onChanged: (v) => setState(() => _type = v!),
+            ),
+            const SizedBox(height: 12),
+            _field(_driverCtrl, 'Driver Name', Icons.person_outline_rounded),
+            const SizedBox(height: 12),
+            _field(
+              _phoneCtrl,
+              'Driver Phone',
+              Icons.phone_outlined,
+              keyboard: TextInputType.phone,
+            ),
+            const SizedBox(height: 12),
+            // Status dropdown
+            DropdownButtonFormField<String>(
+              value: _status,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(
+                  Icons.circle_outlined,
+                  color: Color(0xFF9FA8DA),
+                  size: 20,
+                ),
+                labelText: 'Status',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
+              ),
+              items: _statuses
+                  .map(
+                    (s) => DropdownMenuItem(
+                      value: s,
+                      child: Text(_statusLabels[s]!),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() => _status = v!),
+            ),
+            const SizedBox(height: 12),
+            _field(_notesCtrl, 'Notes (optional)', Icons.notes_rounded),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _loading ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _loading ? null : _save,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF2D3A8C),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: _loading
+              ? const SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+              : Text(_isEdit ? 'Update' : 'Add'),
+        ),
+      ],
+    );
+  }
+
+  Widget _field(
+    TextEditingController ctrl,
+    String hint,
+    IconData icon, {
+    TextInputType keyboard = TextInputType.text,
+  }) {
+    return TextField(
+      controller: ctrl,
+      keyboardType: keyboard,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Icon(icon, color: const Color(0xFF9FA8DA), size: 20),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
+      ),
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// USER LIST (ambulance / admin)
+// ══════════════════════════════════════════════════════════════════════════════
 
 class _UserList extends StatelessWidget {
   final String role;
@@ -253,9 +834,9 @@ class _PatientCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: const Color(0xFFE8EAF6),
-            child: const Icon(
+          const CircleAvatar(
+            backgroundColor: Color(0xFFE8EAF6),
+            child: Icon(
               Icons.person_rounded,
               color: Color(0xFF2D3A8C),
               size: 22,
@@ -295,7 +876,6 @@ class _PatientCard extends StatelessWidget {
               ],
             ),
           ),
-          // Read-only badge
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
@@ -317,7 +897,7 @@ class _PatientCard extends StatelessWidget {
   }
 }
 
-// ── User card ─────────────────────────────────────────────────────────────────
+// ── User card (ambulance/admin) ───────────────────────────────────────────────
 
 class _UserCard extends StatelessWidget {
   final AppUser user;
@@ -391,27 +971,23 @@ class _UserCard extends StatelessWidget {
               ],
             ),
           ),
-          // Edit button
           IconButton(
             icon: const Icon(
               Icons.edit_outlined,
               color: Color(0xFF2D3A8C),
               size: 22,
             ),
-            tooltip: 'Edit',
             onPressed: () => showDialog(
               context: context,
               builder: (_) => _EditUserDialog(user: user),
             ),
           ),
-          // Delete button
           IconButton(
             icon: const Icon(
               Icons.delete_outline_rounded,
               color: Colors.red,
               size: 22,
             ),
-            tooltip: 'Delete',
             onPressed: () => _confirmDelete(context),
           ),
         ],
@@ -453,279 +1029,34 @@ class _UserCard extends StatelessWidget {
   }
 }
 
-// ── Edit user dialog ──────────────────────────────────────────────────────────
-
-class _EditUserDialog extends StatefulWidget {
-  final AppUser user;
-  const _EditUserDialog({required this.user});
-
-  @override
-  State<_EditUserDialog> createState() => _EditUserDialogState();
-}
-
-class _EditUserDialogState extends State<_EditUserDialog> {
-  late TextEditingController _nameController;
-  late TextEditingController _emailController;
-  late TextEditingController _phoneController;
-  late TextEditingController _passwordController;
-  late String _selectedRole;
-  bool _obscure = true;
-  bool _loading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(
-      text: widget.user.displayName ?? '',
-    );
-    _emailController = TextEditingController(text: widget.user.email);
-    _phoneController = TextEditingController(text: widget.user.phone ?? '');
-    _passwordController = TextEditingController();
-    _selectedRole = widget.user.role;
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    setState(() => _loading = true);
-    try {
-      // Update Firestore fields
-      await UserService().updateUser(
-        widget.user.uid,
-        displayName: _nameController.text.trim(),
-        email: _emailController.text.trim(),
-        phone: _phoneController.text.trim(),
-        role: _selectedRole,
-      );
-
-      // Send password reset email if new password requested
-      if (_passwordController.text.isNotEmpty) {
-        if (_passwordController.text.length < 6) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Password must be at least 6 characters'),
-              backgroundColor: Colors.red,
-            ),
-          );
-          setState(() => _loading = false);
-          return;
-        }
-        // Use secondary app to update password
-        await AuthService().createAccountByAdmin(
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
-          role: _selectedRole,
-        );
-      }
-
-      if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Account updated successfully'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
-    } on Exception catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Row(
-        children: [
-          const Icon(Icons.edit_outlined, color: Color(0xFF2D3A8C), size: 22),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              'Edit ${widget.user.displayName?.isNotEmpty == true ? widget.user.displayName : widget.user.email}',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _field(
-              controller: _nameController,
-              hint: 'Full Name',
-              icon: Icons.person_outline_rounded,
-            ),
-            const SizedBox(height: 12),
-            _field(
-              controller: _emailController,
-              hint: 'Email',
-              icon: Icons.mail_outline_rounded,
-              keyboard: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: 12),
-            _field(
-              controller: _phoneController,
-              hint: 'Phone Number',
-              icon: Icons.phone_outlined,
-              keyboard: TextInputType.phone,
-            ),
-            const SizedBox(height: 12),
-
-            // New password field
-            TextField(
-              controller: _passwordController,
-              obscureText: _obscure,
-              decoration: InputDecoration(
-                hintText: 'New Password (leave blank to keep)',
-                prefixIcon: const Icon(
-                  Icons.lock_outline_rounded,
-                  color: Color(0xFF9FA8DA),
-                  size: 20,
-                ),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscure
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    color: const Color(0xFFAAAAAA),
-                    size: 20,
-                  ),
-                  onPressed: () => setState(() => _obscure = !_obscure),
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Role selector
-            DropdownButtonFormField<String>(
-              value: _selectedRole,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(
-                  Icons.badge_outlined,
-                  color: Color(0xFF9FA8DA),
-                  size: 20,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
-                ),
-              ),
-              items: const [
-                DropdownMenuItem(value: 'patient', child: Text('Patient')),
-                DropdownMenuItem(value: 'ambulance', child: Text('Ambulance')),
-                DropdownMenuItem(value: 'admin', child: Text('Admin')),
-              ],
-              onChanged: (v) => setState(() => _selectedRole = v!),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _loading ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        ElevatedButton(
-          onPressed: _loading ? null : _save,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF2D3A8C),
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          child: _loading
-              ? const SizedBox(
-                  height: 18,
-                  width: 18,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-              : const Text('Save'),
-        ),
-      ],
-    );
-  }
-
-  Widget _field({
-    required TextEditingController controller,
-    required String hint,
-    required IconData icon,
-    TextInputType keyboard = TextInputType.text,
-  }) {
-    return TextField(
-      controller: controller,
-      keyboardType: keyboard,
-      decoration: InputDecoration(
-        hintText: hint,
-        prefixIcon: Icon(icon, color: const Color(0xFF9FA8DA), size: 20),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
-        ),
-      ),
-    );
-  }
-}
-
 // ── Create user dialog ────────────────────────────────────────────────────────
 
 class _CreateUserDialog extends StatefulWidget {
   final String role;
   const _CreateUserDialog({required this.role});
-
   @override
   State<_CreateUserDialog> createState() => _CreateUserDialogState();
 }
 
 class _CreateUserDialogState extends State<_CreateUserDialog> {
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
   bool _obscure = true;
   bool _loading = false;
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
-    _passwordController.dispose();
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
+    _passCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _create() async {
-    if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
+    if (_emailCtrl.text.isEmpty || _passCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Email and password are required'),
@@ -734,7 +1065,7 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
       );
       return;
     }
-    if (_phoneController.text.isEmpty) {
+    if (_phoneCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Phone number is required'),
@@ -743,7 +1074,7 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
       );
       return;
     }
-    if (_passwordController.text.length < 6) {
+    if (_passCtrl.text.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Password must be at least 6 characters'),
@@ -752,15 +1083,14 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
       );
       return;
     }
-
     setState(() => _loading = true);
     try {
       await AuthService().createAccountByAdmin(
-        email: _emailController.text,
-        password: _passwordController.text,
+        email: _emailCtrl.text,
+        password: _passCtrl.text,
         role: widget.role,
-        displayName: _nameController.text,
-        phone: _phoneController.text,
+        displayName: _nameCtrl.text,
+        phone: _phoneCtrl.text,
       );
       if (mounted) {
         Navigator.pop(context);
@@ -774,11 +1104,10 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
         );
       }
     } on Exception catch (e) {
-      if (mounted) {
+      if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
         );
-      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -811,28 +1140,24 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _field(
-              controller: _nameController,
-              hint: 'Full Name',
-              icon: Icons.person_outline_rounded,
-            ),
+            _f(_nameCtrl, 'Full Name', Icons.person_outline_rounded),
             const SizedBox(height: 12),
-            _field(
-              controller: _emailController,
-              hint: 'Email',
-              icon: Icons.mail_outline_rounded,
+            _f(
+              _emailCtrl,
+              'Email',
+              Icons.mail_outline_rounded,
               keyboard: TextInputType.emailAddress,
             ),
             const SizedBox(height: 12),
-            _field(
-              controller: _phoneController,
-              hint: 'Phone Number',
-              icon: Icons.phone_outlined,
+            _f(
+              _phoneCtrl,
+              'Phone Number',
+              Icons.phone_outlined,
               keyboard: TextInputType.phone,
             ),
             const SizedBox(height: 12),
             TextField(
-              controller: _passwordController,
+              controller: _passCtrl,
               obscureText: _obscure,
               decoration: InputDecoration(
                 hintText: 'Password',
@@ -892,14 +1217,223 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
     );
   }
 
-  Widget _field({
-    required TextEditingController controller,
-    required String hint,
-    required IconData icon,
+  Widget _f(
+    TextEditingController c,
+    String hint,
+    IconData icon, {
     TextInputType keyboard = TextInputType.text,
   }) {
     return TextField(
-      controller: controller,
+      controller: c,
+      keyboardType: keyboard,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Icon(icon, color: const Color(0xFF9FA8DA), size: 20),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
+      ),
+    );
+  }
+}
+
+// ── Edit user dialog ──────────────────────────────────────────────────────────
+
+class _EditUserDialog extends StatefulWidget {
+  final AppUser user;
+  const _EditUserDialog({required this.user});
+  @override
+  State<_EditUserDialog> createState() => _EditUserDialogState();
+}
+
+class _EditUserDialogState extends State<_EditUserDialog> {
+  late TextEditingController _nameCtrl;
+  late TextEditingController _emailCtrl;
+  late TextEditingController _phoneCtrl;
+  late TextEditingController _passCtrl;
+  late String _selectedRole;
+  bool _obscure = true;
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.user.displayName ?? '');
+    _emailCtrl = TextEditingController(text: widget.user.email);
+    _phoneCtrl = TextEditingController(text: widget.user.phone ?? '');
+    _passCtrl = TextEditingController();
+    _selectedRole = widget.user.role;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
+    _passCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _loading = true);
+    try {
+      await UserService().updateUser(
+        widget.user.uid,
+        displayName: _nameCtrl.text.trim(),
+        email: _emailCtrl.text.trim(),
+        phone: _phoneCtrl.text.trim(),
+        role: _selectedRole,
+      );
+      if (mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Account updated successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } on Exception catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+        );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Icon(Icons.edit_outlined, color: Color(0xFF2D3A8C), size: 22),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              'Edit ${widget.user.displayName?.isNotEmpty == true ? widget.user.displayName : widget.user.email}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _f(_nameCtrl, 'Full Name', Icons.person_outline_rounded),
+            const SizedBox(height: 12),
+            _f(
+              _emailCtrl,
+              'Email',
+              Icons.mail_outline_rounded,
+              keyboard: TextInputType.emailAddress,
+            ),
+            const SizedBox(height: 12),
+            _f(
+              _phoneCtrl,
+              'Phone Number',
+              Icons.phone_outlined,
+              keyboard: TextInputType.phone,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _passCtrl,
+              obscureText: _obscure,
+              decoration: InputDecoration(
+                hintText: 'New Password (leave blank to keep)',
+                prefixIcon: const Icon(
+                  Icons.lock_outline_rounded,
+                  color: Color(0xFF9FA8DA),
+                  size: 20,
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: const Color(0xFFAAAAAA),
+                    size: 20,
+                  ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _selectedRole,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(
+                  Icons.badge_outlined,
+                  color: Color(0xFF9FA8DA),
+                  size: 20,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
+              ),
+              items: const [
+                DropdownMenuItem(value: 'patient', child: Text('Patient')),
+                DropdownMenuItem(value: 'ambulance', child: Text('Ambulance')),
+                DropdownMenuItem(value: 'admin', child: Text('Admin')),
+              ],
+              onChanged: (v) => setState(() => _selectedRole = v!),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _loading ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _loading ? null : _save,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF2D3A8C),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: _loading
+              ? const SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+              : const Text('Save'),
+        ),
+      ],
+    );
+  }
+
+  Widget _f(
+    TextEditingController c,
+    String hint,
+    IconData icon, {
+    TextInputType keyboard = TextInputType.text,
+  }) {
+    return TextField(
+      controller: c,
       keyboardType: keyboard,
       decoration: InputDecoration(
         hintText: hint,
