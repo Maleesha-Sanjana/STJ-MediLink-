@@ -24,13 +24,13 @@
   "welcome": "සාදරයෙන් පිළිගනිමු!",
   "patientDashboard": "රෝගී උපකරණ පුවරුව",
   "welcomePatient": "සාදරයෙන් පිළිගනිමු, රෝගියා!",
-  "ambulanceDashboard": "ගිලන් රථ උපකරණ පුවරුව",
-  "welcomeDriver": "සාදරයෙන් පිළිගනිමු, රියදුරු!",
+  "ambulanceDashboard": "EMT උපකරණ පුවරුව",
+  "welcomeDriver": "සාදරයෙන් පිළිගනිමු, EMT!",
   "adminDashboard": "පරිපාලක උපකරණ පුවරුව",
   "welcomeAdmin": "සාදරයෙන් පිළිගනිමු, පරිපාලක!",
   "signOut": "ඉවත් වන්න",
   "createAccount": "ගිණුම සාදන්න",
-  "ambulance": "ගිලන් රථ",
+  "ambulance": "EMT",
   "admins": "පරිපාලකයින්",
   "patients": "රෝගීන්",
   "fullName": "සම්පූර්ණ නම",
@@ -83,7 +83,7 @@
       "price": { "type": "String" }
     }
   },
-  "dispatchMessage": "ගිලන් රථයක් ඔබේ ස්ථානයට යවනු ලැබේ.",
+  "dispatchMessage": "EMT කෙනෙකු ඔබේ ස්ථානයට යවනු ලැබේ.",
   "confirm": "තහවුරු කරන්න",
   "helpOnWay": "🚑 {type} ගිලන් රථය ඉල්ලා ඇත! උදව් එමින් පවතී.",
   "@helpOnWay": {

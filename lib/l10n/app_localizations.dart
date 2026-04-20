@@ -247,13 +247,13 @@ abstract class AppLocalizations {
   /// No description provided for @ambulanceDashboard.
   ///
   /// In en, this message translates to:
-  /// **'Ambulance Dashboard'**
+  /// **'EMT Dashboard'**
   String get ambulanceDashboard;
 
   /// No description provided for @welcomeDriver.
   ///
   /// In en, this message translates to:
-  /// **'Welcome, Driver!'**
+  /// **'Welcome, EMT!'**
   String get welcomeDriver;
 
   /// No description provided for @adminDashboard.
@@ -283,7 +283,7 @@ abstract class AppLocalizations {
   /// No description provided for @ambulance.
   ///
   /// In en, this message translates to:
-  /// **'Ambulance'**
+  /// **'EMT'**
   String get ambulance;
 
   /// No description provided for @admins.
@@ -457,7 +457,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestAmbulance.
   ///
   /// In en, this message translates to:
-  /// **'Request {type} Ambulance'**
+  /// **'Request {type} EMT'**
   String requestAmbulance(String type);
 
   /// No description provided for @confirmRequest.
@@ -469,7 +469,7 @@ abstract class AppLocalizations {
   /// No description provided for @ambulanceType.
   ///
   /// In en, this message translates to:
-  /// **'Type: {type} Ambulance'**
+  /// **'Type: {type} EMT'**
   String ambulanceType(String type);
 
   /// No description provided for @price.
@@ -481,7 +481,7 @@ abstract class AppLocalizations {
   /// No description provided for @dispatchMessage.
   ///
   /// In en, this message translates to:
-  /// **'An ambulance will be dispatched to your location.'**
+  /// **'An EMT will be dispatched to your location.'**
   String get dispatchMessage;
 
   /// No description provided for @confirm.
@@ -493,7 +493,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpOnWay.
   ///
   /// In en, this message translates to:
-  /// **'🚑 {type} ambulance requested! Help is on the way.'**
+  /// **'🚑 {type} EMT requested! Help is on the way.'**
   String helpOnWay(String type);
 
   /// No description provided for @basicAmbulance.

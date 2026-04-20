@@ -24,7 +24,7 @@ class _AdminDashboardState extends State<AdminDashboard>
   @override
   void initState() {
     super.initState();
-    _mainTabController = TabController(length: 2, vsync: this);
+    _mainTabController = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -88,6 +88,7 @@ class _AdminDashboardState extends State<AdminDashboard>
           tabs: const [
             Tab(icon: Icon(Icons.people_alt_rounded), text: 'Employees'),
             Tab(icon: Icon(Icons.airport_shuttle_rounded), text: 'Vehicles'),
+            Tab(icon: Icon(Icons.people_rounded), text: 'Patients'),
           ],
         ),
         elevation: 0,
@@ -95,7 +96,7 @@ class _AdminDashboardState extends State<AdminDashboard>
       ),
       body: TabBarView(
         controller: _mainTabController,
-        children: [_EmployeesTab(), const _VehiclesTab()],
+        children: [_EmployeesTab(), const _VehiclesTab(), _PatientList()],
       ),
     );
   }
@@ -115,7 +116,7 @@ class _EmployeesTabState extends State<_EmployeesTab>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() => setState(() {}));
   }
 
@@ -141,10 +142,6 @@ class _EmployeesTabState extends State<_EmployeesTab>
               icon: const Icon(Icons.admin_panel_settings_rounded, size: 18),
               text: l.admins,
             ),
-            Tab(
-              icon: const Icon(Icons.people_rounded, size: 18),
-              text: l.patients,
-            ),
             const Tab(
               icon: Icon(Icons.drive_eta_rounded, size: 18),
               text: 'Drivers',
@@ -157,51 +154,45 @@ class _EmployeesTabState extends State<_EmployeesTab>
               TabBarView(
                 controller: _tabController,
                 children: [
-                  _UserList(role: 'ambulance'),
+                  _UserList(role: 'emt'),
                   _UserList(role: 'admin'),
-                  _PatientList(),
                   const _DriverList(),
                 ],
               ),
-              if (_tabController.index != 2)
-                Positioned(
-                  bottom: 16,
-                  right: 16,
-                  child: FloatingActionButton.extended(
-                    heroTag: 'emp_fab',
-                    onPressed: () {
-                      if (_tabController.index == 3) {
-                        showDialog(
-                          context: context,
-                          builder: (_) => const _DriverDialog(),
-                        );
-                      } else {
-                        showDialog(
-                          context: context,
-                          builder: (_) => _CreateUserDialog(
-                            role: _tabController.index == 0
-                                ? 'ambulance'
-                                : 'admin',
-                          ),
-                        );
-                      }
-                    },
-                    backgroundColor: const Color(0xFF2D3A8C),
-                    icon: const Icon(
-                      Icons.person_add_rounded,
+              Positioned(
+                bottom: 16,
+                right: 16,
+                child: FloatingActionButton.extended(
+                  heroTag: 'emp_fab',
+                  onPressed: () {
+                    if (_tabController.index == 3) {
+                      showDialog(
+                        context: context,
+                        builder: (_) => const _DriverDialog(),
+                      );
+                    } else {
+                      showDialog(
+                        context: context,
+                        builder: (_) => _CreateUserDialog(
+                          role: _tabController.index == 0 ? 'emt' : 'admin',
+                        ),
+                      );
+                    }
+                  },
+                  backgroundColor: const Color(0xFF2D3A8C),
+                  icon: const Icon(
+                    Icons.person_add_rounded,
+                    color: Colors.white,
+                  ),
+                  label: Text(
+                    _tabController.index == 3 ? 'Add Driver' : l.createAccount,
+                    style: const TextStyle(
                       color: Colors.white,
-                    ),
-                    label: Text(
-                      _tabController.index == 3
-                          ? 'Add Driver'
-                          : l.createAccount,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
+              ),
             ],
           ),
         ),
@@ -703,7 +694,7 @@ class _UserList extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  role == 'ambulance'
+                  role == 'emt'
                       ? Icons.emergency_rounded
                       : Icons.admin_panel_settings_rounded,
                   size: 56,
@@ -711,7 +702,7 @@ class _UserList extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'No ${role == 'ambulance' ? 'Ambulance' : 'Admin'} accounts yet',
+                  'No ${role == 'emt' ? 'EMT' : 'Admin'} accounts yet',
                   style: TextStyle(color: Colors.grey.shade500, fontSize: 15),
                 ),
               ],
@@ -871,7 +862,7 @@ class _UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isAmbulance = user.role == 'ambulance';
+    final isEmt = user.role == 'emt';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
@@ -891,14 +882,14 @@ class _UserCard extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: isAmbulance
+            backgroundColor: isEmt
                 ? Colors.red.shade50
                 : const Color(0xFFE8EAF6),
             child: Icon(
-              isAmbulance
+              isEmt
                   ? Icons.emergency_rounded
                   : Icons.admin_panel_settings_rounded,
-              color: isAmbulance ? Colors.red : const Color(0xFF2D3A8C),
+              color: isEmt ? Colors.red : const Color(0xFF2D3A8C),
               size: 22,
             ),
           ),
@@ -1062,7 +1053,7 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${widget.role == 'ambulance' ? 'Ambulance' : 'Admin'} account created!',
+              '${widget.role == 'emt' ? 'EMT' : 'Admin'} account created!',
             ),
             backgroundColor: Colors.green,
           ),
@@ -1080,21 +1071,21 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isAmbulance = widget.role == 'ambulance';
+    final isEmt = widget.role == 'emt';
     return AlertDialog(
       title: Row(
         children: [
           Icon(
-            isAmbulance
+            isEmt
                 ? Icons.emergency_rounded
                 : Icons.admin_panel_settings_rounded,
-            color: isAmbulance ? Colors.red : const Color(0xFF2D3A8C),
+            color: isEmt ? Colors.red : const Color(0xFF2D3A8C),
             size: 22,
           ),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              'Create ${isAmbulance ? 'Ambulance' : 'Admin'} Account',
+              'Create ${isEmt ? 'EMT' : 'Admin'} Account',
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               overflow: TextOverflow.ellipsis,
             ),
@@ -1354,7 +1345,7 @@ class _EditUserDialogState extends State<_EditUserDialog> {
               ),
               items: const [
                 DropdownMenuItem(value: 'patient', child: Text('Patient')),
-                DropdownMenuItem(value: 'ambulance', child: Text('Ambulance')),
+                DropdownMenuItem(value: 'emt', child: Text('EMT')),
                 DropdownMenuItem(value: 'admin', child: Text('Admin')),
               ],
               onChanged: (v) => setState(() => _selectedRole = v!),

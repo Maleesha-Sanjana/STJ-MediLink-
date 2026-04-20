@@ -8,7 +8,7 @@ import 'firebase_options.dart';
 import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboards/patient_dashboard.dart';
-import 'screens/dashboards/ambulance_dashboard.dart';
+import 'screens/dashboards/emt_dashboard.dart';
 import 'screens/dashboards/admin_dashboard.dart';
 import 'services/user_service.dart';
 import 'theme/theme_provider.dart';
@@ -101,8 +101,8 @@ class AuthGate extends StatelessWidget {
             switch (user.role) {
               case 'admin':
                 return const AdminDashboard();
-              case 'ambulance':
-                return const AmbulanceDashboard();
+              case 'emt':
+                return const EmtDashboard();
               case 'patient':
               default:
                 return const PatientDashboard();

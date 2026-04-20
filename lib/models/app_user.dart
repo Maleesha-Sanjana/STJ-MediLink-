@@ -1,7 +1,7 @@
 class AppUser {
   final String uid;
   final String email;
-  final String role; // "patient" | "ambulance" | "admin"
+  final String role; // "patient" | "emt" | "admin"
   final String? displayName;
   final String? phone;
 

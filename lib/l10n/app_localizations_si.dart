@@ -81,10 +81,10 @@ class AppLocalizationsSi extends AppLocalizations {
   String get welcomePatient => 'සාදරයෙන් පිළිගනිමු, රෝගියා!';
 
   @override
-  String get ambulanceDashboard => 'ගිලන් රථ උපකරණ පුවරුව';
+  String get ambulanceDashboard => 'EMT උපකරණ පුවරුව';
 
   @override
-  String get welcomeDriver => 'සාදරයෙන් පිළිගනිමු, රියදුරු!';
+  String get welcomeDriver => 'සාදරයෙන් පිළිගනිමු, EMT!';
 
   @override
   String get adminDashboard => 'පරිපාලක උපකරණ පුවරුව';
@@ -99,7 +99,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get createAccount => 'ගිණුම සාදන්න';
 
   @override
-  String get ambulance => 'ගිලන් රථ';
+  String get ambulance => 'EMT';
 
   @override
   String get admins => 'පරිපාලකයින්';
@@ -208,7 +208,7 @@ class AppLocalizationsSi extends AppLocalizations {
   }
 
   @override
-  String get dispatchMessage => 'ගිලන් රථයක් ඔබේ ස්ථානයට යවනු ලැබේ.';
+  String get dispatchMessage => 'EMT කෙනෙකු ඔබේ ස්ථානයට යවනු ලැබේ.';
 
   @override
   String get confirm => 'තහවුරු කරන්න';

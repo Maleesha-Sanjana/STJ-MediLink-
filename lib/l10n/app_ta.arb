@@ -24,13 +24,13 @@
   "welcome": "வரவேற்கிறோம்!",
   "patientDashboard": "நோயாளி டாஷ்போர்டு",
   "welcomePatient": "வரவேற்கிறோம், நோயாளி!",
-  "ambulanceDashboard": "ஆம்புலன்ஸ் டாஷ்போர்டு",
-  "welcomeDriver": "வரவேற்கிறோம், ஓட்டுநர்!",
+  "ambulanceDashboard": "EMT டாஷ்போர்டு",
+  "welcomeDriver": "வரவேற்கிறோம், EMT!",
   "adminDashboard": "நிர்வாக டாஷ்போர்டு",
   "welcomeAdmin": "வரவேற்கிறோம், நிர்வாகி!",
   "signOut": "வெளியேறு",
   "createAccount": "கணக்கு உருவாக்கவும்",
-  "ambulance": "ஆம்புலன்ஸ்",
+  "ambulance": "EMT",
   "admins": "நிர்வாகிகள்",
   "patients": "நோயாளிகள்",
   "fullName": "முழு பெயர்",
@@ -83,7 +83,7 @@
       "price": { "type": "String" }
     }
   },
-  "dispatchMessage": "உங்கள் இடத்திற்கு ஆம்புலன்ஸ் அனுப்பப்படும்.",
+  "dispatchMessage": "உங்கள் இடத்திற்கு EMT அனுப்பப்படும்.",
   "confirm": "உறுதிப்படுத்தவும்",
   "helpOnWay": "🚑 {type} ஆம்புலன்ஸ் கோரப்பட்டது! உதவி வருகிறது.",
   "@helpOnWay": {

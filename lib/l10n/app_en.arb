@@ -24,13 +24,13 @@
   "welcome": "Welcome!",
   "patientDashboard": "Patient Dashboard",
   "welcomePatient": "Welcome, Patient!",
-  "ambulanceDashboard": "Ambulance Dashboard",
-  "welcomeDriver": "Welcome, Driver!",
+  "ambulanceDashboard": "EMT Dashboard",
+  "welcomeDriver": "Welcome, EMT!",
   "adminDashboard": "Admin Dashboard",
   "welcomeAdmin": "Welcome, Admin!",
   "signOut": "Sign out",
   "createAccount": "Create Account",
-  "ambulance": "Ambulance",
+  "ambulance": "EMT",
   "admins": "Admins",
   "patients": "Patients",
   "fullName": "Full Name",
@@ -64,14 +64,14 @@
   "sosButton": "SOS",
   "yourLocation": "Your location",
   "locating": "Locating...",
-  "requestAmbulance": "Request {type} Ambulance",
+  "requestAmbulance": "Request {type} EMT",
   "@requestAmbulance": {
     "placeholders": {
       "type": { "type": "String" }
     }
   },
   "confirmRequest": "Confirm Request",
-  "ambulanceType": "Type: {type} Ambulance",
+  "ambulanceType": "Type: {type} EMT",
   "@ambulanceType": {
     "placeholders": {
       "type": { "type": "String" }
@@ -83,9 +83,9 @@
       "price": { "type": "String" }
     }
   },
-  "dispatchMessage": "An ambulance will be dispatched to your location.",
+  "dispatchMessage": "An EMT will be dispatched to your location.",
   "confirm": "Confirm",
-  "helpOnWay": "🚑 {type} ambulance requested! Help is on the way.",
+  "helpOnWay": "🚑 {type} EMT requested! Help is on the way.",
   "@helpOnWay": {
     "placeholders": {
       "type": { "type": "String" }
