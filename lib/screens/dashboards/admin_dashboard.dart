@@ -35,7 +35,6 @@ class _AdminDashboardState extends State<AdminDashboard>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l = AppLocalizations.of(context)!;
-
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -94,15 +93,13 @@ class _AdminDashboardState extends State<AdminDashboard>
       ),
       body: TabBarView(
         controller: _mainTabController,
-        children: [_EmployeesTab(), _VehiclesTab()],
+        children: [_EmployeesTab(), const _VehiclesTab()],
       ),
     );
   }
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// EMPLOYEES TAB — nested tabs: Ambulance | Admins | Patients
-// ══════════════════════════════════════════════════════════════════════════════
+// ── Employees Tab ─────────────────────────────────────────────────────────────
 
 class _EmployeesTab extends StatefulWidget {
   @override
@@ -159,7 +156,6 @@ class _EmployeesTabState extends State<_EmployeesTab>
                   _PatientList(),
                 ],
               ),
-              // FAB only for ambulance/admin tabs
               if (_tabController.index != 2)
                 Positioned(
                   bottom: 16,
@@ -194,11 +190,11 @@ class _EmployeesTabState extends State<_EmployeesTab>
   }
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// VEHICLES TAB
-// ══════════════════════════════════════════════════════════════════════════════
+// ── Vehicles Tab ──────────────────────────────────────────────────────────────
 
 class _VehiclesTab extends StatelessWidget {
+  const _VehiclesTab();
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -267,7 +263,7 @@ class _VehiclesTab extends StatelessWidget {
   }
 }
 
-// ── Vehicle card ──────────────────────────────────────────────────────────────
+// ── Vehicle Card ──────────────────────────────────────────────────────────────
 
 class _VehicleCard extends StatelessWidget {
   final AmbulanceVehicle vehicle;
@@ -354,7 +350,6 @@ class _VehicleCard extends StatelessWidget {
                   ],
                 ),
               ),
-              // Status badge
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -471,12 +466,11 @@ class _VehicleCard extends StatelessWidget {
   }
 }
 
-// ── Vehicle create/edit dialog ────────────────────────────────────────────────
+// ── Vehicle Dialog (create/edit) ──────────────────────────────────────────────
 
 class _VehicleDialog extends StatefulWidget {
   final AmbulanceVehicle? vehicle;
   const _VehicleDialog({this.vehicle});
-
   @override
   State<_VehicleDialog> createState() => _VehicleDialogState();
 }
@@ -560,11 +554,10 @@ class _VehicleDialogState extends State<_VehicleDialog> {
         );
       }
     } on Exception catch (e) {
-      if (mounted) {
+      if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
         );
-      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -591,13 +584,12 @@ class _VehicleDialogState extends State<_VehicleDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _field(
+            _f(
               _numberCtrl,
               'Vehicle Number',
               Icons.confirmation_number_outlined,
             ),
             const SizedBox(height: 12),
-            // Type dropdown
             DropdownButtonFormField<String>(
               value: _type,
               decoration: InputDecoration(
@@ -621,16 +613,15 @@ class _VehicleDialogState extends State<_VehicleDialog> {
               onChanged: (v) => setState(() => _type = v!),
             ),
             const SizedBox(height: 12),
-            _field(_driverCtrl, 'Driver Name', Icons.person_outline_rounded),
+            _f(_driverCtrl, 'Driver Name', Icons.person_outline_rounded),
             const SizedBox(height: 12),
-            _field(
+            _f(
               _phoneCtrl,
               'Driver Phone',
               Icons.phone_outlined,
               keyboard: TextInputType.phone,
             ),
             const SizedBox(height: 12),
-            // Status dropdown
             DropdownButtonFormField<String>(
               value: _status,
               decoration: InputDecoration(
@@ -659,7 +650,7 @@ class _VehicleDialogState extends State<_VehicleDialog> {
               onChanged: (v) => setState(() => _status = v!),
             ),
             const SizedBox(height: 12),
-            _field(_notesCtrl, 'Notes (optional)', Icons.notes_rounded),
+            _f(_notesCtrl, 'Notes (optional)', Icons.notes_rounded),
           ],
         ),
       ),
@@ -692,14 +683,14 @@ class _VehicleDialogState extends State<_VehicleDialog> {
     );
   }
 
-  Widget _field(
-    TextEditingController ctrl,
+  Widget _f(
+    TextEditingController c,
     String hint,
     IconData icon, {
     TextInputType keyboard = TextInputType.text,
   }) {
     return TextField(
-      controller: ctrl,
+      controller: c,
       keyboardType: keyboard,
       decoration: InputDecoration(
         hintText: hint,
@@ -714,9 +705,7 @@ class _VehicleDialogState extends State<_VehicleDialog> {
   }
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// USER LIST (ambulance / admin)
-// ══════════════════════════════════════════════════════════════════════════════
+// ── User List ─────────────────────────────────────────────────────────────────
 
 class _UserList extends StatelessWidget {
   final String role;
@@ -765,7 +754,7 @@ class _UserList extends StatelessWidget {
   }
 }
 
-// ── Patient list (read-only) ──────────────────────────────────────────────────
+// ── Patient List (read-only) ──────────────────────────────────────────────────
 
 class _PatientList extends StatelessWidget {
   @override
@@ -897,7 +886,7 @@ class _PatientCard extends StatelessWidget {
   }
 }
 
-// ── User card (ambulance/admin) ───────────────────────────────────────────────
+// ── User Card (ambulance/admin) ───────────────────────────────────────────────
 
 class _UserCard extends StatelessWidget {
   final AppUser user;
@@ -1029,7 +1018,7 @@ class _UserCard extends StatelessWidget {
   }
 }
 
-// ── Create user dialog ────────────────────────────────────────────────────────
+// ── Create User Dialog ────────────────────────────────────────────────────────
 
 class _CreateUserDialog extends StatefulWidget {
   final String role;
@@ -1239,7 +1228,7 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
   }
 }
 
-// ── Edit user dialog ──────────────────────────────────────────────────────────
+// ── Edit User Dialog ──────────────────────────────────────────────────────────
 
 class _EditUserDialog extends StatefulWidget {
   final AppUser user;
