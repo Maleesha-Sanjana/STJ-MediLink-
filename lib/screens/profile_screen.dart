@@ -1,6 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
 import '../theme/theme_toggle_button.dart';
 import '../theme/language_toggle_button.dart';
 
@@ -16,8 +19,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   bool _loading = false;
+  bool _uploading = false;
   bool _editing = false;
   Map<String, dynamic> _userData = {};
+  String? _photoUrl;
 
   @override
   void initState() {
@@ -36,8 +41,99 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _userData = doc.data() ?? {};
         _nameCtrl.text = _userData['displayName'] ?? '';
         _phoneCtrl.text = _userData['phone'] ?? '';
+        _photoUrl = _userData['photoUrl'];
       });
     }
+  }
+
+  // ── Pick image from gallery or camera ────────────────────────────────────
+  Future<void> _pickImage(ImageSource source) async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: source,
+      imageQuality: 70,
+      maxWidth: 512,
+    );
+    if (picked == null) return;
+
+    setState(() => _uploading = true);
+    try {
+      final file = File(picked.path);
+      final ref = FirebaseStorage.instance
+          .ref()
+          .child('profile_pictures')
+          .child('${_user!.uid}.jpg');
+      await ref.putFile(file);
+      final url = await ref.getDownloadURL();
+
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(_user.uid)
+          .update({'photoUrl': url});
+      await _user.updatePhotoURL(url);
+
+      if (mounted) setState(() => _photoUrl = url);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  void _showImagePicker() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: Color(0xFFE8EAF6),
+                child: Icon(Icons.camera_alt_rounded, color: Color(0xFF2D3A8C)),
+              ),
+              title: const Text('Take a photo'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: Color(0xFFE8EAF6),
+                child: Icon(
+                  Icons.photo_library_rounded,
+                  color: Color(0xFF2D3A8C),
+                ),
+              ),
+              title: const Text('Choose from gallery'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage(ImageSource.gallery);
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _saveProfile() async {
@@ -126,31 +222,51 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const SizedBox(height: 24),
 
-            // ── Avatar ────────────────────────────────────────────
+            // ── Avatar with upload ────────────────────────────────
             Center(
               child: Stack(
                 children: [
-                  CircleAvatar(
-                    radius: 52,
-                    backgroundColor: const Color(0xFF2D3A8C),
-                    child: Text(
-                      initials,
-                      style: const TextStyle(
-                        fontSize: 40,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                  GestureDetector(
+                    onTap: _showImagePicker,
+                    child: CircleAvatar(
+                      radius: 52,
+                      backgroundColor: const Color(0xFF2D3A8C),
+                      backgroundImage: _photoUrl != null
+                          ? NetworkImage(_photoUrl!)
+                          : null,
+                      child: _uploading
+                          ? const CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            )
+                          : _photoUrl == null
+                          ? Text(
+                              initials,
+                              style: const TextStyle(
+                                fontSize: 40,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            )
+                          : null,
                     ),
                   ),
-                  if (_editing)
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: GestureDetector(
+                      onTap: _showImagePicker,
                       child: Container(
                         padding: const EdgeInsets.all(6),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF2D3A8C),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2D3A8C),
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isDark
+                                ? const Color(0xFF121212)
+                                : Colors.white,
+                            width: 2,
+                          ),
                         ),
                         child: const Icon(
                           Icons.camera_alt_rounded,
@@ -159,6 +275,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                     ),
+                  ),
                 ],
               ),
             ),
@@ -179,7 +296,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: const TextStyle(color: Color(0xFFAAAAAA), fontSize: 14),
             ),
 
-            // Role badge
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
@@ -236,15 +352,100 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     textColor: textColor,
                   ),
                   const SizedBox(height: 16),
-                  _buildField(
-                    label: 'Phone Number',
-                    controller: _phoneCtrl,
-                    icon: Icons.phone_outlined,
-                    enabled: _editing,
-                    keyboard: TextInputType.phone,
-                    fieldFill: fieldFill,
-                    borderColor: borderColor,
-                    textColor: textColor,
+
+                  // Phone field with device picker button
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Phone Number',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: textColor.withValues(alpha: 0.6),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _phoneCtrl,
+                              enabled: _editing,
+                              keyboardType: TextInputType.phone,
+                              style: TextStyle(fontSize: 15, color: textColor),
+                              decoration: InputDecoration(
+                                prefixIcon: const Icon(
+                                  Icons.phone_outlined,
+                                  color: Color(0xFF9FA8DA),
+                                  size: 20,
+                                ),
+                                filled: true,
+                                fillColor: _editing
+                                    ? fieldFill
+                                    : fieldFill.withValues(alpha: 0.5),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 14,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: borderColor),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: borderColor),
+                                ),
+                                disabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(
+                                    color: borderColor.withValues(alpha: 0.5),
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF2D3A8C),
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (_editing) ...[
+                            const SizedBox(width: 8),
+                            // Get from device button
+                            Tooltip(
+                              message: 'Use my phone number',
+                              child: InkWell(
+                                onTap: _pickPhoneFromDevice,
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  height: 52,
+                                  width: 52,
+                                  decoration: BoxDecoration(
+                                    color: const Color(
+                                      0xFF2D3A8C,
+                                    ).withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: const Color(
+                                        0xFF2D3A8C,
+                                      ).withValues(alpha: 0.3),
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.sim_card_outlined,
+                                    color: Color(0xFF2D3A8C),
+                                    size: 22,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -252,7 +453,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             const SizedBox(height: 24),
 
-            // ── Save button ───────────────────────────────────────
             if (_editing)
               SizedBox(
                 width: double.infinity,
@@ -289,6 +489,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 32),
           ],
         ),
+      ),
+    );
+  }
+
+  // ── Pick phone number from device ─────────────────────────────────────────
+  void _pickPhoneFromDevice() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Use Device Phone Number'),
+        content: const Text(
+          'Enter your phone number with country code (e.g. +94771234567).\n\nYou can also type it directly in the field.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              // Pre-fill with +94 country code if empty
+              if (_phoneCtrl.text.isEmpty) {
+                _phoneCtrl.text = '+94';
+                _phoneCtrl.selection = TextSelection.fromPosition(
+                  TextPosition(offset: _phoneCtrl.text.length),
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2D3A8C),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('OK'),
+          ),
+        ],
       ),
     );
   }

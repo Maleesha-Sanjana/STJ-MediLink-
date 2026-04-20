@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/app_user.dart';
 import '../../models/ambulance_vehicle.dart';
 import '../../models/driver.dart';
@@ -790,13 +791,41 @@ class _PatientCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const CircleAvatar(
-            backgroundColor: Color(0xFFE8EAF6),
-            child: Icon(
-              Icons.person_rounded,
-              color: Color(0xFF2D3A8C),
-              size: 22,
-            ),
+          FutureBuilder<DocumentSnapshot>(
+            future: FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .get(),
+            builder: (context, snap) {
+              String? photoUrl;
+              if (snap.hasData && snap.data!.exists) {
+                photoUrl =
+                    (snap.data!.data() as Map<String, dynamic>?)?['photoUrl'];
+              }
+              final initials =
+                  (user.displayName?.isNotEmpty == true
+                          ? user.displayName!
+                          : user.email)
+                      .substring(0, 1)
+                      .toUpperCase();
+              return CircleAvatar(
+                radius: 22,
+                backgroundColor: const Color(0xFF2D3A8C),
+                backgroundImage: photoUrl != null
+                    ? NetworkImage(photoUrl)
+                    : null,
+                child: photoUrl == null
+                    ? Text(
+                        initials,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                        ),
+                      )
+                    : null,
+              );
+            },
           ),
           const SizedBox(width: 14),
           Expanded(
