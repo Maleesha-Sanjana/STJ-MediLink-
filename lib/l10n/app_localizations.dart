@@ -537,6 +537,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 infant'**
   String get capacityInfant;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChanges;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully'**
+  String get profileUpdated;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @useDevicePhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Device Phone Number'**
+  String get useDevicePhoneNumber;
+
+  /// No description provided for @enterPhoneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number with country code (e.g. +94771234567).\n\nYou can also type it directly in the field.'**
+  String get enterPhoneDesc;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @imageTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Image too large. Please choose a smaller image.'**
+  String get imageTooLarge;
+
+  /// No description provided for @useMyPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my phone number'**
+  String get useMyPhoneNumber;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back,'**
+  String get welcomeBack;
+
+  /// No description provided for @areYouInEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you in emergency?'**
+  String get areYouInEmergency;
+
+  /// No description provided for @pressButtonHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the button below help will\nreach you soon.'**
+  String get pressButtonHelp;
+
+  /// No description provided for @yourCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current location'**
+  String get yourCurrentLocation;
+
+  /// No description provided for @tapSosToShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap SOS to share your location'**
+  String get tapSosToShare;
 }
 
 class _AppLocalizationsDelegate

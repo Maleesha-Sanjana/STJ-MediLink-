@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/theme_toggle_button.dart';
 import '../theme/language_toggle_button.dart';
 
@@ -66,8 +67,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (base64Str.length > 900000) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Image too large. Please choose a smaller image.'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.imageTooLarge),
               backgroundColor: Colors.red,
             ),
           );
@@ -98,6 +99,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showImagePicker() {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -122,7 +124,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 backgroundColor: Color(0xFFE8EAF6),
                 child: Icon(Icons.camera_alt_rounded, color: Color(0xFF2D3A8C)),
               ),
-              title: const Text('Take a photo'),
+              title: Text(l10n.takePhoto),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.camera);
@@ -136,7 +138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: Color(0xFF2D3A8C),
                 ),
               ),
-              title: const Text('Choose from gallery'),
+              title: Text(l10n.chooseFromGallery),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.gallery);
@@ -164,8 +166,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) {
         setState(() => _editing = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profile updated successfully'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.profileUpdated),
             backgroundColor: Colors.green,
           ),
         );
@@ -190,6 +192,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
     final fieldFill = isDark ? const Color(0xFF1E1E1E) : Colors.white;
@@ -206,9 +209,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ? const Color(0xFF121212)
           : const Color(0xFFFAFAFA),
       appBar: AppBar(
-        title: const Text(
-          'Profile',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        title: Text(
+          l10n.profile,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           const ThemeToggleButton(),
@@ -216,13 +219,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (!_editing)
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Edit profile',
+              tooltip: l10n.editProfile,
               onPressed: () => setState(() => _editing = true),
             )
           else
             TextButton(
               onPressed: () => setState(() => _editing = false),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
           const SizedBox(width: 4),
         ],
@@ -350,7 +353,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 children: [
                   _buildField(
-                    label: 'Full Name',
+                    label: l10n.fullName,
                     controller: _nameCtrl,
                     icon: Icons.person_outline_rounded,
                     enabled: _editing,
@@ -360,7 +363,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 16),
                   _buildField(
-                    label: 'Email',
+                    label: l10n.email,
                     controller: TextEditingController(text: _user?.email ?? ''),
                     icon: Icons.mail_outline_rounded,
                     enabled: false,
@@ -375,7 +378,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Phone Number',
+                        l10n.phoneNumber,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -433,7 +436,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             const SizedBox(width: 8),
                             // Get from device button
                             Tooltip(
-                              message: 'Use my phone number',
+                              message: l10n.useMyPhoneNumber,
                               child: InkWell(
                                 onTap: _pickPhoneFromDevice,
                                 borderRadius: BorderRadius.circular(10),
@@ -493,9 +496,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             strokeWidth: 2,
                           ),
                         )
-                      : const Text(
-                          'Save Changes',
-                          style: TextStyle(
+                      : Text(
+                          l10n.saveChanges,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -512,17 +515,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // ── Pick phone number from device ─────────────────────────────────────────
   void _pickPhoneFromDevice() {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Use Device Phone Number'),
-        content: const Text(
-          'Enter your phone number with country code (e.g. +94771234567).\n\nYou can also type it directly in the field.',
-        ),
+        title: Text(l10n.useDevicePhoneNumber),
+        content: Text(l10n.enterPhoneDesc),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () {

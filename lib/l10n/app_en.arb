@@ -97,5 +97,20 @@
   "neonatalAmbulance": "Neonatal",
   "capacity2": "2 patients",
   "capacity1": "1 patient",
-  "capacityInfant": "1 infant"
+  "capacityInfant": "1 infant",
+  "profile": "Profile",
+  "saveChanges": "Save Changes",
+  "profileUpdated": "Profile updated successfully",
+  "takePhoto": "Take a photo",
+  "chooseFromGallery": "Choose from gallery",
+  "useDevicePhoneNumber": "Use Device Phone Number",
+  "enterPhoneDesc": "Enter your phone number with country code (e.g. +94771234567).\n\nYou can also type it directly in the field.",
+  "editProfile": "Edit profile",
+  "imageTooLarge": "Image too large. Please choose a smaller image.",
+  "useMyPhoneNumber": "Use my phone number",
+  "welcomeBack": "Welcome back,",
+  "areYouInEmergency": "Are you in emergency?",
+  "pressButtonHelp": "Press the button below help will\nreach you soon.",
+  "yourCurrentLocation": "Your current location",
+  "tapSosToShare": "Tap SOS to share your location"
 }

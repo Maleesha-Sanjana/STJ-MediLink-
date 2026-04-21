@@ -238,4 +238,50 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get capacityInfant => 'ළදරුවෙකු 1';
+
+  @override
+  String get profile => 'පැතිකඩ';
+
+  @override
+  String get saveChanges => 'වෙනස්කම් සුරකින්න';
+
+  @override
+  String get profileUpdated => 'පැතිකඩ සාර්ථකව යාවත්කාලීන කරන ලදී';
+
+  @override
+  String get takePhoto => 'ඡායාරූපයක් ගන්න';
+
+  @override
+  String get chooseFromGallery => 'ගැලරියෙන් තෝරන්න';
+
+  @override
+  String get useDevicePhoneNumber => 'උපාංගයේ දුරකථන අංකය භාවිතා කරන්න';
+
+  @override
+  String get enterPhoneDesc =>
+      'ඔබේ දුරකථන අංකය රටේ කේතය සමඟ ඇතුළු කරන්න (උදා: +94771234567).\n\nඔබට එය කෙලින්ම ක්ෂේත්‍රයේ ටයිප් කළ හැකිය.';
+
+  @override
+  String get editProfile => 'පැතිකඩ සංස්කරණය කරන්න';
+
+  @override
+  String get imageTooLarge => 'රූපය ඉතා විශාලයි. කරුණාකර කුඩා රූපයක් තෝරන්න.';
+
+  @override
+  String get useMyPhoneNumber => 'මගේ දුරකථන අංකය භාවිතා කරන්න';
+
+  @override
+  String get welcomeBack => 'නැවත සාදරයෙන් පිළිගනිමු,';
+
+  @override
+  String get areYouInEmergency => 'ඔබ හදිසි අවස්ථාවකද?';
+
+  @override
+  String get pressButtonHelp => 'පහත බොත්තම ගහන්න, ඉක්මනින් උදව් ලැබේ.';
+
+  @override
+  String get yourCurrentLocation => 'ඔබේ වත්මන් ස්ථානය';
+
+  @override
+  String get tapSosToShare => 'ඔබේ ස්ථානය බෙදා ගැනීමට SOS ගහන්න';
 }
