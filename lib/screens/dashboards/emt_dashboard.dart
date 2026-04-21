@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:geolocator/geolocator.dart';
+import 'dart:async';
 import '../../services/auth_service.dart';
 import '../../theme/theme_toggle_button.dart';
 import '../../theme/language_toggle_button.dart';
@@ -17,10 +19,16 @@ class EmtDashboard extends StatefulWidget {
 
 class _EmtDashboardState extends State<EmtDashboard> {
   final MapController _mapController = MapController();
-  // Default center: Colombo, Sri Lanka
   static const LatLng _defaultCenter = LatLng(6.9271, 79.8612);
 
   String? _selectedRequestId;
+  Timer? _locationTimer;
+
+  @override
+  void dispose() {
+    _locationTimer?.cancel();
+    super.dispose();
+  }
 
   void _focusRequest(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
@@ -37,7 +45,42 @@ class _EmtDashboardState extends State<EmtDashboard> {
         .collection('emergency_requests')
         .doc(docId)
         .update({'status': 'accepted'});
-    setState(() => _selectedRequestId = null);
+    setState(() {
+      _selectedRequestId = null;
+    });
+    _startPublishingLocation(docId);
+  }
+
+  void _startPublishingLocation(String docId) {
+    _locationTimer?.cancel();
+    // Publish immediately, then every 5 seconds
+    _publishLocation(docId);
+    _locationTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      _publishLocation(docId);
+    });
+  }
+
+  Future<void> _publishLocation(String docId) async {
+    try {
+      LocationPermission perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.deniedForever) return;
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
+      await FirebaseFirestore.instance
+          .collection('emergency_requests')
+          .doc(docId)
+          .update({
+            'emtLat': pos.latitude,
+            'emtLng': pos.longitude,
+            'emtUpdatedAt': FieldValue.serverTimestamp(),
+          });
+    } catch (_) {}
   }
 
   @override
@@ -98,10 +141,49 @@ class _EmtDashboardState extends State<EmtDashboard> {
         stream: FirebaseFirestore.instance
             .collection('emergency_requests')
             .where('status', isEqualTo: 'pending')
-            .orderBy('createdAt', descending: true)
             .snapshots(),
         builder: (context, snapshot) {
-          final docs = snapshot.data?.docs ?? [];
+          // Show errors so we can debug
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'Error loading requests:\n${snapshot.error}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.red),
+                ),
+              ),
+            );
+          }
+
+          // Loading state
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          // Sort client-side by createdAt descending (avoids composite index)
+          final docs = [...(snapshot.data?.docs ?? [])];
+          docs.sort((a, b) {
+            final aTs = (a.data() as Map)['createdAt'] as Timestamp?;
+            final bTs = (b.data() as Map)['createdAt'] as Timestamp?;
+            if (aTs == null && bTs == null) return 0;
+            if (aTs == null) return 1;
+            if (bTs == null) return -1;
+            return bTs.compareTo(aTs);
+          });
+
+          // Auto-pan to the first request when it arrives
+          if (docs.isNotEmpty && _selectedRequestId == null) {
+            final first = docs.first.data() as Map<String, dynamic>;
+            final lat = (first['latitude'] as num?)?.toDouble();
+            final lng = (first['longitude'] as num?)?.toDouble();
+            if (lat != null && lng != null) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                _mapController.move(LatLng(lat, lng), 15);
+              });
+            }
+          }
 
           // Build markers from pending requests
           final markers = docs.map((doc) {

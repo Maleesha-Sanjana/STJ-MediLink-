@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'emt_tracking_screen.dart';
 
 /// Shown after a patient submits an emergency request.
 /// Listens to the Firestore doc and auto-navigates when status → "accepted".
@@ -342,7 +343,15 @@ class _WaitingScreenState extends State<WaitingScreen>
             child: ElevatedButton(
               onPressed: () {
                 Navigator.of(context).pop(); // close dialog
-                Navigator.of(context).popUntil((r) => r.isFirst);
+                // Replace waiting screen with live tracking screen
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (_) => EmtTrackingScreen(
+                      requestId: widget.requestId,
+                      ambulanceType: widget.ambulanceType,
+                    ),
+                  ),
+                );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,
@@ -353,7 +362,7 @@ class _WaitingScreenState extends State<WaitingScreen>
                 elevation: 0,
               ),
               child: const Text(
-                'OK',
+                'Track EMT',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
