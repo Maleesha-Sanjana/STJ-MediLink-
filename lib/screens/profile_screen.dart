@@ -36,7 +36,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Map<String, dynamic> _userData = {};
   String? _photoUrl;
 
-  static const _genders = ['Male', 'Female', 'Other', 'Prefer not to say'];
   static const _bloodTypes = [
     'A+',
     'A−',
@@ -72,7 +71,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _emergNameCtrl.text = d['emergencyName'] ?? '';
         _emergPhoneCtrl.text = d['emergencyPhone'] ?? '';
         _medNotesCtrl.text = d['medicalNotes'] ?? '';
-        _gender = _genders.contains(d['gender']) ? d['gender'] : null;
+        _gender =
+            [
+              'Male',
+              'Female',
+              'Other',
+              'Prefer not to say',
+            ].contains(d['gender'])
+            ? d['gender']
+            : null;
         _bloodType = _bloodTypes.contains(d['bloodType'])
             ? d['bloodType']
             : null;
@@ -257,6 +264,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ? _nameCtrl.text
         : _user?.email?.split('@').first ?? 'Patient';
 
+    // Localized gender list — keys stay English for storage, display is localized
+    final genderLabels = {
+      'Male': l.genderMale,
+      'Female': l.genderFemale,
+      'Other': l.genderOther,
+      'Prefer not to say': l.genderPreferNot,
+    };
+    final genderKeys = genderLabels.keys.toList();
+
     return Scaffold(
       backgroundColor: isDark
           ? const Color(0xFF121212)
@@ -388,7 +404,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 28),
 
             // ── Section: Personal Info ────────────────────────────
-            _SectionHeader(title: 'Personal Information', isDark: isDark),
+            _SectionHeader(title: l.personalInfo, isDark: isDark),
             const SizedBox(height: 12),
             _Card(
               isDark: isDark,
@@ -416,7 +432,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _buildPhoneField(fill: fill, border: border, tc: tc, l: l),
                   const SizedBox(height: 14),
                   // Date of Birth
-                  _FieldLabel(label: 'Date of Birth', tc: tc),
+                  _FieldLabel(label: l.dateOfBirth, tc: tc),
                   const SizedBox(height: 6),
                   GestureDetector(
                     onTap: _editing ? _pickDob : null,
@@ -444,12 +460,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 14),
                   // Gender dropdown
-                  _FieldLabel(label: 'Gender', tc: tc),
+                  _FieldLabel(label: l.gender, tc: tc),
                   const SizedBox(height: 6),
                   _DropdownField(
                     value: _gender,
-                    items: _genders,
-                    hint: 'Select gender',
+                    items: genderKeys,
+                    labels: genderLabels,
+                    hint: l.selectGender,
                     icon: Icons.wc_outlined,
                     enabled: _editing,
                     fill: fill,
@@ -459,7 +476,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 14),
                   // Address
-                  _FieldLabel(label: 'Address', tc: tc),
+                  _FieldLabel(label: l.address, tc: tc),
                   const SizedBox(height: 6),
                   TextField(
                     controller: _addressCtrl,
@@ -468,7 +485,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: TextStyle(fontSize: 15, color: tc),
                     decoration: _fieldDeco(
                       icon: Icons.location_on_outlined,
-                      hint: 'Street, City, Province',
+                      hint: l.addressHint,
                       fill: fill,
                       border: border,
                       enabled: _editing,
@@ -481,19 +498,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 20),
 
             // ── Section: Medical Info ─────────────────────────────
-            _SectionHeader(title: 'Medical Information', isDark: isDark),
+            _SectionHeader(title: l.medicalInfo, isDark: isDark),
             const SizedBox(height: 12),
             _Card(
               isDark: isDark,
               child: Column(
                 children: [
                   // Blood type
-                  _FieldLabel(label: 'Blood Type', tc: tc),
+                  _FieldLabel(label: l.bloodType, tc: tc),
                   const SizedBox(height: 6),
                   _DropdownField(
                     value: _bloodType,
                     items: _bloodTypes,
-                    hint: 'Select blood type',
+                    labels: null,
+                    hint: l.selectBloodType,
                     icon: Icons.bloodtype_outlined,
                     enabled: _editing,
                     fill: fill,
@@ -503,7 +521,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 14),
                   // Medical notes
-                  _FieldLabel(label: 'Medical Notes / Allergies', tc: tc),
+                  _FieldLabel(label: l.medicalNotes, tc: tc),
                   const SizedBox(height: 6),
                   TextField(
                     controller: _medNotesCtrl,
@@ -512,7 +530,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: TextStyle(fontSize: 15, color: tc),
                     decoration: _fieldDeco(
                       icon: Icons.medical_information_outlined,
-                      hint: 'e.g. Diabetic, allergic to penicillin…',
+                      hint: l.medicalNotesHint,
                       fill: fill,
                       border: border,
                       enabled: _editing,
@@ -525,14 +543,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 20),
 
             // ── Section: Emergency Contact ────────────────────────
-            _SectionHeader(title: 'Emergency Contact', isDark: isDark),
+            _SectionHeader(title: l.emergencyContact, isDark: isDark),
             const SizedBox(height: 12),
             _Card(
               isDark: isDark,
               child: Column(
                 children: [
                   _buildField(
-                    label: 'Contact Name',
+                    label: l.contactName,
                     ctrl: _emergNameCtrl,
                     icon: Icons.person_pin_outlined,
                     fill: fill,
@@ -541,7 +559,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 14),
                   _buildField(
-                    label: 'Contact Phone',
+                    label: l.contactPhone,
                     ctrl: _emergPhoneCtrl,
                     icon: Icons.phone_outlined,
                     fill: fill,
@@ -864,6 +882,7 @@ class _Badge extends StatelessWidget {
 class _DropdownField extends StatelessWidget {
   final String? value;
   final List<String> items;
+  final Map<String, String>? labels; // optional localized display labels
   final String hint;
   final IconData icon;
   final bool enabled;
@@ -873,6 +892,7 @@ class _DropdownField extends StatelessWidget {
   const _DropdownField({
     required this.value,
     required this.items,
+    required this.labels,
     required this.hint,
     required this.icon,
     required this.enabled,
@@ -922,7 +942,12 @@ class _DropdownField extends StatelessWidget {
           ),
         ),
         items: items
-            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+            .map(
+              (key) => DropdownMenuItem(
+                value: key,
+                child: Text(labels?[key] ?? key),
+              ),
+            )
             .toList(),
         onChanged: enabled ? onChanged : null,
       ),

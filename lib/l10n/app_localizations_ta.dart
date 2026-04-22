@@ -286,4 +286,58 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tapSosToShare => 'உங்கள் இடத்தை பகிர SOS அழுத்தவும்';
+
+  @override
+  String get personalInfo => 'தனிப்பட்ட தகவல்';
+
+  @override
+  String get dateOfBirth => 'பிறந்த தேதி';
+
+  @override
+  String get gender => 'பாலினம்';
+
+  @override
+  String get selectGender => 'பாலினம் தேர்வு செய்க';
+
+  @override
+  String get address => 'முகவரி';
+
+  @override
+  String get addressHint => 'தெரு, நகரம், மாகாணம்';
+
+  @override
+  String get medicalInfo => 'மருத்துவ தகவல்';
+
+  @override
+  String get bloodType => 'இரத்த வகை';
+
+  @override
+  String get selectBloodType => 'இரத்த வகை தேர்வு செய்க';
+
+  @override
+  String get medicalNotes => 'மருத்துவ குறிப்புகள் / ஒவ்வாமை';
+
+  @override
+  String get medicalNotesHint => 'எ.கா. நீரிழிவு, பென்சிலின் ஒவ்வாமை…';
+
+  @override
+  String get emergencyContact => 'அவசர தொடர்பு';
+
+  @override
+  String get contactName => 'தொடர்பு பெயர்';
+
+  @override
+  String get contactPhone => 'தொடர்பு தொலைபேசி';
+
+  @override
+  String get genderMale => 'ஆண்';
+
+  @override
+  String get genderFemale => 'பெண்';
+
+  @override
+  String get genderOther => 'மற்றவை';
+
+  @override
+  String get genderPreferNot => 'கூற விரும்பவில்லை';
 }

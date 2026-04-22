@@ -284,4 +284,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tapSosToShare => 'Tap SOS to share your location';
+
+  @override
+  String get personalInfo => 'Personal Information';
+
+  @override
+  String get dateOfBirth => 'Date of Birth';
+
+  @override
+  String get gender => 'Gender';
+
+  @override
+  String get selectGender => 'Select gender';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get addressHint => 'Street, City, Province';
+
+  @override
+  String get medicalInfo => 'Medical Information';
+
+  @override
+  String get bloodType => 'Blood Type';
+
+  @override
+  String get selectBloodType => 'Select blood type';
+
+  @override
+  String get medicalNotes => 'Medical Notes / Allergies';
+
+  @override
+  String get medicalNotesHint => 'e.g. Diabetic, allergic to penicillin…';
+
+  @override
+  String get emergencyContact => 'Emergency Contact';
+
+  @override
+  String get contactName => 'Contact Name';
+
+  @override
+  String get contactPhone => 'Contact Phone';
+
+  @override
+  String get genderMale => 'Male';
+
+  @override
+  String get genderFemale => 'Female';
+
+  @override
+  String get genderOther => 'Other';
+
+  @override
+  String get genderPreferNot => 'Prefer not to say';
 }
