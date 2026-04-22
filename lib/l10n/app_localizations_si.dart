@@ -284,4 +284,58 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get tapSosToShare => 'ඔබේ ස්ථානය බෙදා ගැනීමට SOS ගහන්න';
+
+  @override
+  String get personalInfo => 'පෞද්ගලික තොරතුරු';
+
+  @override
+  String get dateOfBirth => 'උපන් දිනය';
+
+  @override
+  String get gender => 'ස්ත්‍රී පුරුෂ භාවය';
+
+  @override
+  String get selectGender => 'ස්ත්‍රී පුරුෂ භාවය තෝරන්න';
+
+  @override
+  String get address => 'ලිපිනය';
+
+  @override
+  String get addressHint => 'වීදිය, නගරය, පළාත';
+
+  @override
+  String get medicalInfo => 'වෛද්‍ය තොරතුරු';
+
+  @override
+  String get bloodType => 'රුධිර වර්ගය';
+
+  @override
+  String get selectBloodType => 'රුධිර වර්ගය තෝරන්න';
+
+  @override
+  String get medicalNotes => 'වෛද්‍ය සටහන් / අසාත්මිකතා';
+
+  @override
+  String get medicalNotesHint => 'උදා: දියවැඩියාව, පෙනිසිලින් සඳහා අසාත්මිකතා…';
+
+  @override
+  String get emergencyContact => 'හදිසි සම්බන්ධතාව';
+
+  @override
+  String get contactName => 'සම්බන්ධතා නම';
+
+  @override
+  String get contactPhone => 'සම්බන්ධතා දුරකථනය';
+
+  @override
+  String get genderMale => 'පිරිමි';
+
+  @override
+  String get genderFemale => 'ගැහැනු';
+
+  @override
+  String get genderOther => 'වෙනත්';
+
+  @override
+  String get genderPreferNot => 'කීමට කැමති නැත';
 }
