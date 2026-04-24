@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../services/agora_service.dart';
 
 /// Full-screen in-app voice call screen powered by Agora.
@@ -46,6 +48,25 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> {
   }
 
   Future<void> _initAgora() async {
+    // Verify this user belongs to the request before joining
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('emergency_requests')
+          .doc(widget.requestId)
+          .get();
+      final data = doc.data() ?? {};
+      final patientUid = data['uid'] as String? ?? '';
+      final emtUid = data['emtUid'] as String? ?? '';
+      final myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
+      if (myUid != patientUid && myUid != emtUid) {
+        if (mounted) Navigator.of(context).pop();
+        return;
+      }
+    } catch (_) {
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+
     // Request microphone permission
     await Permission.microphone.request();
 

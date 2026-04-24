@@ -104,6 +104,45 @@ class _ChatScreenState extends State<ChatScreen> {
             ? (reqData['patientName'] ?? 'Patient')
             : (reqData['emtName'] ?? 'EMT');
 
+        // ── Access guard — only the matched patient & EMT can use this chat ──
+        final patientUid = reqData['uid'] as String? ?? '';
+        final emtUid = reqData['emtUid'] as String? ?? '';
+        final isAuthorized = _uid == patientUid || _uid == emtUid;
+
+        if (reqSnap.hasData && !isAuthorized) {
+          return Scaffold(
+            appBar: AppBar(
+              backgroundColor: const Color(0xFF2D3A8C),
+              foregroundColor: Colors.white,
+            ),
+            body: const Center(
+              child: Padding(
+                padding: EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.lock_rounded, size: 48, color: Colors.red),
+                    SizedBox(height: 16),
+                    Text(
+                      'Access Denied',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'You can only message the EMT assigned to your request.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
         // ── Incoming call detection ───────────────────────────
         final callState = reqData['callState'] as String? ?? 'idle';
         final callInitiatedBy = reqData['callInitiatedBy'] as String? ?? '';
