@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../services/agora_service.dart';
 
 /// Full-screen in-app voice call screen powered by Agora.
@@ -46,6 +48,25 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> {
   }
 
   Future<void> _initAgora() async {
+    // Verify this user belongs to the request before joining
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('emergency_requests')
+          .doc(widget.requestId)
+          .get();
+      final data = doc.data() ?? {};
+      final patientUid = data['uid'] as String? ?? '';
+      final emtUid = data['emtUid'] as String? ?? '';
+      final myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
+      if (myUid != patientUid && myUid != emtUid) {
+        if (mounted) Navigator.of(context).pop();
+        return;
+      }
+    } catch (_) {
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+
     // Request microphone permission
     await Permission.microphone.request();
 
@@ -84,10 +105,10 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> {
       ),
     );
 
-    // Join the channel (channel name = requestId, uid = 0 = auto-assign)
+    // Join the channel — use fixed 'test' channel with temp token during development
     await _engine!.joinChannel(
-      token: AgoraService.token ?? '',
-      channelId: widget.requestId,
+      token: AgoraService.token,
+      channelId: AgoraService.testChannel,
       uid: 0,
       options: const ChannelMediaOptions(
         channelProfile: ChannelProfileType.channelProfileCommunication,
