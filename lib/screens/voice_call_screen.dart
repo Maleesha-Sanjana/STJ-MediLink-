@@ -84,10 +84,10 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> {
       ),
     );
 
-    // Join the channel (channel name = requestId, uid = 0 = auto-assign)
+    // Join the channel — use fixed 'test' channel with temp token during development
     await _engine!.joinChannel(
-      token: AgoraService.token ?? '',
-      channelId: widget.requestId,
+      token: AgoraService.token,
+      channelId: AgoraService.testChannel,
       uid: 0,
       options: const ChannelMediaOptions(
         channelProfile: ChannelProfileType.channelProfileCommunication,

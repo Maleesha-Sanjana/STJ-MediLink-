@@ -2,13 +2,20 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 /// Manages Agora call signaling via Firestore.
-/// Call state is stored in emergency_requests/{requestId}/call sub-document.
+/// Call state is stored in emergency_requests/{requestId} document.
 class AgoraService {
   static const String appId = '60d848bb90b5455cae96bba15e98835f';
 
-  // Channel name = requestId (unique per emergency)
-  // Token = null (testing mode — no certificate enforcement)
-  static String? get token => null;
+  // ── TESTING MODE ──────────────────────────────────────────────────────────
+  // Temp token is tied to channel name 'test'.
+  // All calls use channel 'test' during development.
+  // Replace with a token server before going to production.
+  static const String _tempToken =
+      '007eJxTYAhiCpOdb6b969TST8FP7QPlr0lJXVm/4hx/+MN8e02e7ewKDGYGKRYmFklJlgZJpiampsmJqZZmSUmJhqaplhYWxqZp17++ymwIZGQo12llZWSAQBCfhaEktbiEgQEA5KwevA==';
+  static const String testChannel = 'test';
+
+  static String get token => _tempToken;
+  // ─────────────────────────────────────────────────────────────────────────
 
   final _db = FirebaseFirestore.instance;
   final _uid = FirebaseAuth.instance.currentUser?.uid ?? '';
@@ -16,7 +23,7 @@ class AgoraService {
   DocumentReference _callRef(String requestId) =>
       _db.collection('emergency_requests').doc(requestId);
 
-  /// Initiate a call — writes call state to Firestore so the other party sees it
+  /// Initiate a call
   Future<void> initiateCall({
     required String requestId,
     required String callerName,
