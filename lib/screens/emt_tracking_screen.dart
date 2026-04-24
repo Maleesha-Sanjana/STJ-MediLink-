@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'chat_screen.dart';
+import 'voice_call_screen.dart';
+import '../services/agora_service.dart';
 
 /// Shown to the patient after EMT accepts.
 /// Displays a live map with the patient's location (red) and
@@ -366,6 +370,76 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
 
                         const SizedBox(height: 16),
 
+                        // ── Call & Chat buttons ───────────────
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _ContactButton(
+                                icon: Icons.call_rounded,
+                                label: 'Call EMT',
+                                color: Colors.green,
+                                onTap: () async {
+                                  final emtName =
+                                      (data['emtName'] ?? 'EMT') as String;
+                                  final myName =
+                                      FirebaseAuth
+                                          .instance
+                                          .currentUser
+                                          ?.displayName ??
+                                      'Patient';
+                                  await AgoraService().initiateCall(
+                                    requestId: widget.requestId,
+                                    callerName: myName,
+                                    callerIsEmt: false,
+                                  );
+                                  if (context.mounted) {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => VoiceCallScreen(
+                                          requestId: widget.requestId,
+                                          callerName: myName,
+                                          receiverName: emtName,
+                                          isIncoming: false,
+                                          isEmt: false,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _ContactButton(
+                                icon: Icons.chat_bubble_outline_rounded,
+                                label: 'Message EMT',
+                                color: const Color(0xFF2D3A8C),
+                                onTap: () {
+                                  final myName =
+                                      FirebaseAuth
+                                          .instance
+                                          .currentUser
+                                          ?.displayName ??
+                                      'Patient';
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ChatScreen(
+                                        requestId: widget.requestId,
+                                        myName: myName,
+                                        isEmt: false,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 12),
+
                         // Done button
                         SizedBox(
                           width: double.infinity,
@@ -511,6 +585,51 @@ class _LegendDot extends StatelessWidget {
         boxShadow: [
           BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 4),
         ],
+      ),
+    );
+  }
+}
+
+// ── Contact button ────────────────────────────────────────────────────────────
+
+class _ContactButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ContactButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 50,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
@@ -9,6 +10,7 @@ import '../../theme/theme_toggle_button.dart';
 import '../../theme/language_toggle_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../login_screen.dart';
+import '../chat_screen.dart';
 
 class EmtDashboard extends StatefulWidget {
   const EmtDashboard({super.key});
@@ -155,265 +157,358 @@ class _EmtDashboardState extends State<EmtDashboard> {
         elevation: 0,
         backgroundColor: Colors.transparent,
       ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('emergency_requests')
-            .where('status', isEqualTo: 'pending')
-            .snapshots(),
-        builder: (context, snapshot) {
-          // Show errors so we can debug
-          if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  'Error loading requests:\n${snapshot.error}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.red),
+      body: Column(
+        children: [
+          // ── Accepted request chat bar (if EMT has an active job) ──
+          StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('emergency_requests')
+                .where('status', isEqualTo: 'accepted')
+                .where(
+                  'emtUid',
+                  isEqualTo: FirebaseAuth.instance.currentUser?.uid,
+                )
+                .limit(1)
+                .snapshots(),
+            builder: (context, snap) {
+              final docs = snap.data?.docs ?? [];
+              if (docs.isEmpty) return const SizedBox.shrink();
+              final doc = docs.first;
+              final data = doc.data() as Map<String, dynamic>;
+              return Container(
+                margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
                 ),
-              ),
-            );
-          }
-
-          // Loading state
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          // Sort client-side by createdAt descending (avoids composite index)
-          final docs = [...(snapshot.data?.docs ?? [])];
-          docs.sort((a, b) {
-            final aTs = (a.data() as Map)['createdAt'] as Timestamp?;
-            final bTs = (b.data() as Map)['createdAt'] as Timestamp?;
-            if (aTs == null && bTs == null) return 0;
-            if (aTs == null) return 1;
-            if (bTs == null) return -1;
-            return bTs.compareTo(aTs);
-          });
-
-          // Auto-pan to the first request when it arrives
-          if (docs.isNotEmpty && _selectedRequestId == null) {
-            final first = docs.first.data() as Map<String, dynamic>;
-            final lat = (first['latitude'] as num?)?.toDouble();
-            final lng = (first['longitude'] as num?)?.toDouble();
-            if (lat != null && lng != null) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                _mapController.move(LatLng(lat, lng), 15);
-              });
-            }
-          }
-
-          // Build markers from pending requests
-          final markers = docs.map((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            final lat = (data['latitude'] as num?)?.toDouble() ?? 0;
-            final lng = (data['longitude'] as num?)?.toDouble() ?? 0;
-            final isSelected = doc.id == _selectedRequestId;
-            return Marker(
-              point: LatLng(lat, lng),
-              width: isSelected ? 60 : 48,
-              height: isSelected ? 60 : 48,
-              child: GestureDetector(
-                onTap: () => _focusRequest(doc),
-                child: _PatientMarker(isSelected: isSelected),
-              ),
-            );
-          }).toList();
-
-          return Stack(
-            children: [
-              // ── Full-screen map ─────────────────────────────
-              FlutterMap(
-                mapController: _mapController,
-                options: const MapOptions(
-                  initialCenter: _defaultCenter,
-                  initialZoom: 13,
-                ),
-                children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.stj.stj_medilink_plus',
-                  ),
-                  MarkerLayer(markers: markers),
-                ],
-              ),
-
-              // ── No requests overlay ─────────────────────────
-              if (docs.isEmpty)
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 32),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 20,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 16,
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.emergency_rounded,
-                          size: 48,
-                          color: Colors.grey.shade400,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l.welcomeDriver,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'No active emergency requests',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade500,
-                          ),
-                        ),
-                      ],
-                    ),
+                decoration: BoxDecoration(
+                  color: Colors.green.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.green.withValues(alpha: 0.3),
                   ),
                 ),
-
-              // ── Request count badge ─────────────────────────
-              if (docs.isNotEmpty)
-                Positioned(
-                  top: 12,
-                  right: 16,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: Colors.green,
+                      size: 18,
                     ),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.red.withValues(alpha: 0.4),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Active: ${data['patientName'] ?? 'Patient'}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xFF1A1A1A),
                         ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.emergency_rounded,
-                          color: Colors.white,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '${docs.length} Emergency${docs.length > 1 ? ' Requests' : ' Request'}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-              // ── Requests list panel ─────────────────────────
-              if (docs.isNotEmpty)
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    constraints: const BoxConstraints(maxHeight: 280),
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(20),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.15),
-                          blurRadius: 20,
-                          offset: const Offset(0, -4),
-                        ),
-                      ],
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // drag handle
-                        Container(
-                          margin: const EdgeInsets.only(top: 10),
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade300,
-                            borderRadius: BorderRadius.circular(2),
+                    // Chat button
+                    _ActionChip(
+                      icon: Icons.chat_bubble_outline_rounded,
+                      label: 'Chat',
+                      color: const Color(0xFF2D3A8C),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ChatScreen(
+                            requestId: doc.id,
+                            myName: data['emtName'] ?? 'EMT',
+                            isEmt: true,
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.emergency_rounded,
-                                color: Colors.red,
-                                size: 18,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          // ── Main map body ──────────────────────────────────────────
+          Expanded(
+            child: StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('emergency_requests')
+                  .where('status', isEqualTo: 'pending')
+                  .snapshots(),
+              builder: (context, snapshot) {
+                // Show errors so we can debug
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        'Error loading requests:\n${snapshot.error}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  );
+                }
+
+                // Loading state
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                // Sort client-side by createdAt descending (avoids composite index)
+                final docs = [...(snapshot.data?.docs ?? [])];
+                docs.sort((a, b) {
+                  final aTs = (a.data() as Map)['createdAt'] as Timestamp?;
+                  final bTs = (b.data() as Map)['createdAt'] as Timestamp?;
+                  if (aTs == null && bTs == null) return 0;
+                  if (aTs == null) return 1;
+                  if (bTs == null) return -1;
+                  return bTs.compareTo(aTs);
+                });
+
+                // Auto-pan to the first request when it arrives
+                if (docs.isNotEmpty && _selectedRequestId == null) {
+                  final first = docs.first.data() as Map<String, dynamic>;
+                  final lat = (first['latitude'] as num?)?.toDouble();
+                  final lng = (first['longitude'] as num?)?.toDouble();
+                  if (lat != null && lng != null) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      _mapController.move(LatLng(lat, lng), 15);
+                    });
+                  }
+                }
+
+                // Build markers from pending requests
+                final markers = docs.map((doc) {
+                  final data = doc.data() as Map<String, dynamic>;
+                  final lat = (data['latitude'] as num?)?.toDouble() ?? 0;
+                  final lng = (data['longitude'] as num?)?.toDouble() ?? 0;
+                  final isSelected = doc.id == _selectedRequestId;
+                  return Marker(
+                    point: LatLng(lat, lng),
+                    width: isSelected ? 60 : 48,
+                    height: isSelected ? 60 : 48,
+                    child: GestureDetector(
+                      onTap: () => _focusRequest(doc),
+                      child: _PatientMarker(isSelected: isSelected),
+                    ),
+                  );
+                }).toList();
+
+                return Stack(
+                  children: [
+                    // ── Full-screen map ─────────────────────────────
+                    FlutterMap(
+                      mapController: _mapController,
+                      options: const MapOptions(
+                        initialCenter: _defaultCenter,
+                        initialZoom: 13,
+                      ),
+                      children: [
+                        TileLayer(
+                          urlTemplate:
+                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'com.stj.stj_medilink_plus',
+                        ),
+                        MarkerLayer(markers: markers),
+                      ],
+                    ),
+
+                    // ── No requests overlay ─────────────────────────
+                    if (docs.isEmpty)
+                      Center(
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 32),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 20,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? const Color(0xFF1E1E1E)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 16,
                               ),
-                              const SizedBox(width: 8),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.emergency_rounded,
+                                size: 48,
+                                color: Colors.grey.shade400,
+                              ),
+                              const SizedBox(height: 12),
                               Text(
-                                'Active Requests',
+                                l.welcomeDriver,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'No active emergency requests',
                                 style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                  color: isDark
-                                      ? Colors.white
-                                      : const Color(0xFF1A1A1A),
+                                  fontSize: 13,
+                                  color: Colors.grey.shade500,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        Flexible(
-                          child: ListView.builder(
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                            itemCount: docs.length,
-                            itemBuilder: (context, i) {
-                              final doc = docs[i];
-                              final data = doc.data() as Map<String, dynamic>;
-                              final isSelected = doc.id == _selectedRequestId;
-                              return _RequestCard(
-                                data: data,
-                                isSelected: isSelected,
-                                isDark: isDark,
-                                onTap: () => _focusRequest(doc),
-                                onAccept: () => _acceptRequest(doc.id),
-                              );
-                            },
+                      ),
+
+                    // ── Request count badge ─────────────────────────
+                    if (docs.isNotEmpty)
+                      Positioned(
+                        top: 12,
+                        right: 16,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.red.withValues(alpha: 0.4),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.emergency_rounded,
+                                color: Colors.white,
+                                size: 16,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                '${docs.length} Emergency${docs.length > 1 ? ' Requests' : ' Request'}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
+                      ),
+
+                    // ── Requests list panel ─────────────────────────
+                    if (docs.isNotEmpty)
+                      Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: Container(
+                          constraints: const BoxConstraints(maxHeight: 280),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? const Color(0xFF1A1A1A)
+                                : Colors.white,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(20),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.15),
+                                blurRadius: 20,
+                                offset: const Offset(0, -4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // drag handle
+                              Container(
+                                margin: const EdgeInsets.only(top: 10),
+                                width: 40,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade300,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  12,
+                                  16,
+                                  8,
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.emergency_rounded,
+                                      color: Colors.red,
+                                      size: 18,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Active Requests',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 15,
+                                        color: isDark
+                                            ? Colors.white
+                                            : const Color(0xFF1A1A1A),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Flexible(
+                                child: ListView.builder(
+                                  shrinkWrap: true,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    0,
+                                    16,
+                                    16,
+                                  ),
+                                  itemCount: docs.length,
+                                  itemBuilder: (context, i) {
+                                    final doc = docs[i];
+                                    final data =
+                                        doc.data() as Map<String, dynamic>;
+                                    final isSelected =
+                                        doc.id == _selectedRequestId;
+                                    return _RequestCard(
+                                      data: data,
+                                      isSelected: isSelected,
+                                      isDark: isDark,
+                                      onTap: () => _focusRequest(doc),
+                                      onAccept: () => _acceptRequest(doc.id),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ), // closes Expanded (main map body)
+        ],
+      ), // closes Column (body)
     );
   }
 }
@@ -609,6 +704,51 @@ class _PatientMarkerState extends State<_PatientMarker>
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ── Action chip button ────────────────────────────────────────────────────────
+
+class _ActionChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ActionChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Colors.white, size: 14),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
