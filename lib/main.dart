@@ -67,6 +67,7 @@ class MyApp extends StatelessWidget {
       ),
       home: const SplashScreen(),
       restorationScopeId: null,
+      builder: (context, child) => child ?? const SplashScreen(),
     );
   }
 }

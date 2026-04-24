@@ -41,13 +41,31 @@ class _EmtDashboardState extends State<EmtDashboard> {
   }
 
   Future<void> _acceptRequest(String docId) async {
+    final user = FirebaseAuth.instance.currentUser;
+    // Fetch EMT's profile to get name and phone
+    String emtName = user?.displayName ?? user?.email ?? 'EMT';
+    String emtPhone = '';
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user?.uid)
+          .get();
+      if (doc.exists) {
+        emtName = doc.data()?['displayName'] ?? emtName;
+        emtPhone = doc.data()?['phone'] ?? '';
+      }
+    } catch (_) {}
+
     await FirebaseFirestore.instance
         .collection('emergency_requests')
         .doc(docId)
-        .update({'status': 'accepted'});
-    setState(() {
-      _selectedRequestId = null;
-    });
+        .update({
+          'status': 'accepted',
+          'emtUid': user?.uid,
+          'emtName': emtName,
+          'emtPhone': emtPhone,
+        });
+    setState(() => _selectedRequestId = null);
     _startPublishingLocation(docId);
   }
 
