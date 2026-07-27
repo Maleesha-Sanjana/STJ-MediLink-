@@ -198,7 +198,7 @@ class _EmtDashboardState extends State<EmtDashboard> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Active: ${data['patientName'] ?? 'Patient'}',
+                        'Active Case: ${data['caseId'] ?? 'N/A'}\nPatient: ${data['patientName'] ?? 'Patient'}',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -589,6 +589,14 @@ class _RequestCard extends StatelessWidget {
                   Text(
                     '$type • $price',
                     style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  Text(
+                    'Case ID: ${data['caseId'] ?? 'N/A'}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.redAccent,
+                    ),
                   ),
                   Text(
                     timeStr,
