@@ -319,6 +319,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medicalNotesHint => 'e.g. Diabetic, allergic to penicillin…';
 
   @override
+  String get medicalHistory => 'Medical History';
+
+  @override
+  String get medicalHistoryHint => 'Past illnesses, surgeries, family history…';
+
+  @override
   String get emergencyContact => 'Emergency Contact';
 
   @override
@@ -338,4 +344,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genderPreferNot => 'Prefer not to say';
+
+  @override
+  String get paymentDetails => 'Payment Details';
+
+  @override
+  String get cardNumber => 'Card Number';
+
+  @override
+  String get expiryDate => 'Expiry Date (MM/YY)';
+
+  @override
+  String get cvv => 'CVV';
 }

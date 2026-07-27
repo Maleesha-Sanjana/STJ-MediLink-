@@ -124,11 +124,17 @@
   "selectBloodType": "රුධිර වර්ගය තෝරන්න",
   "medicalNotes": "වෛද්‍ය සටහන් / අසාත්මිකතා",
   "medicalNotesHint": "උදා: දියවැඩියාව, පෙනිසිලින් සඳහා අසාත්මිකතා…",
+  "medicalHistory": "වෛද්‍ය ඉතිහාසය",
+  "medicalHistoryHint": "පෙර රෝග, ශල්‍යකර්ම, පවුලේ ඉතිහාසය…",
   "emergencyContact": "හදිසි සම්බන්ධතාව",
   "contactName": "සම්බන්ධතා නම",
   "contactPhone": "සම්බන්ධතා දුරකථනය",
   "genderMale": "පිරිමි",
   "genderFemale": "ගැහැනු",
   "genderOther": "වෙනත්",
-  "genderPreferNot": "කීමට කැමති නැත"
+  "genderPreferNot": "කීමට කැමති නැත",
+  "paymentDetails": "ගෙවීම් විස්තර",
+  "cardNumber": "කාඩ්පත් අංකය",
+  "expiryDate": "කල් ඉකුත් වන දිනය (MM/YY)",
+  "cvv": "CVV"
 }
