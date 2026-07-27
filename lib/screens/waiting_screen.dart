@@ -328,6 +328,15 @@ class _WaitingScreenState extends State<WaitingScreen>
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Estimated Fare: ${data['price'] ?? 'Calculating...'}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.green.shade600,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ],
                             ),
                           ),

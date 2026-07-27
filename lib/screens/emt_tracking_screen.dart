@@ -29,6 +29,7 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
   final MapController _mapController = MapController();
   late AnimationController _pulseCtrl;
   late Animation<double> _pulse;
+  bool _hasFitBounds = false;
 
   @override
   void initState() {
@@ -59,8 +60,11 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
 
   String _distanceLabel(LatLng a, LatLng b) {
     final meters = const Distance().as(LengthUnit.Meter, a, b);
-    if (meters < 1000) return '${meters.round()} m away';
-    return '${(meters / 1000).toStringAsFixed(1)} km away';
+    final mins = (meters / 500).ceil(); // ~30 km/h
+    final timeStr = mins < 1 ? 'Arriving now' : '$mins min away';
+    
+    if (meters < 1000) return '${meters.round()} m away • $timeStr';
+    return '${(meters / 1000).toStringAsFixed(1)} km away • $timeStr';
   }
 
   @override
@@ -81,35 +85,63 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
           final patientLng = (data['longitude'] as num?)?.toDouble();
           final emtLat = (data['emtLat'] as num?)?.toDouble();
           final emtLng = (data['emtLng'] as num?)?.toDouble();
+          final destLat = (data['destinationLat'] as num?)?.toDouble();
+          final destLng = (data['destinationLng'] as num?)?.toDouble();
+          final status = data['status'] as String? ?? 'accepted';
 
           final hasPatient = patientLat != null && patientLng != null;
           final hasEmt = emtLat != null && emtLng != null;
+          final hasDest = destLat != null && destLng != null;
+          final isTransporting = status == 'transporting' && hasDest;
 
           final patientPos = hasPatient
               ? LatLng(patientLat, patientLng)
               : const LatLng(6.9271, 79.8612);
+          
+          final destPos = isTransporting ? LatLng(destLat, destLng) : null;
           final emtPos = hasEmt ? LatLng(emtLat, emtLng) : null;
 
-          // Auto-fit when both positions are known
-          if (hasPatient && hasEmt) {
+          // Auto-fit bounds if we have two points and haven't fit yet
+          if (hasEmt && !_hasFitBounds) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              _fitBounds(patientPos, emtPos!);
+              if (mounted) {
+                if (isTransporting && destPos != null) {
+                  _fitBounds(emtPos!, destPos);
+                } else {
+                  _fitBounds(patientPos, emtPos!);
+                }
+                _hasFitBounds = true;
+              }
             });
           }
 
           final markers = <Marker>[
-            // Patient marker — red pulsing
-            Marker(
-              point: patientPos,
-              width: 56,
-              height: 56,
-              child: _PulsingDot(
-                animation: _pulse,
-                color: Colors.red,
-                size: 20,
-                pulseSize: 50,
+            // Destination or Patient marker
+            if (isTransporting && destPos != null)
+              Marker(
+                point: destPos,
+                width: 56,
+                height: 56,
+                child: _PulsingDot(
+                  animation: _pulse,
+                  color: Colors.green,
+                  size: 20,
+                  pulseSize: 50,
+                  icon: Icons.local_hospital_rounded,
+                ),
+              )
+            else
+              Marker(
+                point: patientPos,
+                width: 56,
+                height: 56,
+                child: _PulsingDot(
+                  animation: _pulse,
+                  color: Colors.red,
+                  size: 20,
+                  pulseSize: 50,
+                ),
               ),
-            ),
             // EMT marker — blue ambulance
             if (emtPos != null)
               Marker(
@@ -125,6 +157,14 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                 ),
               ),
           ];
+          
+          final isPatient = data['uid'] == FirebaseAuth.instance.currentUser?.uid;
+          if (isPatient && (status == 'arrived' || status == 'completed')) {
+            return Scaffold(
+              backgroundColor: isDark ? const Color(0xFF0D0D0D) : const Color(0xFFF5F6FA),
+              body: _ArrivedPatientView(data: data),
+            );
+          }
 
           return Scaffold(
             body: Stack(
@@ -143,12 +183,12 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                       userAgentPackageName: 'com.stj.stj_medilink_plus',
                     ),
                     MarkerLayer(markers: markers),
-                    // Line between patient and EMT
+                    // Line between EMT and target (patient or hospital)
                     if (emtPos != null)
                       PolylineLayer(
                         polylines: [
                           Polyline(
-                            points: [patientPos, emtPos],
+                            points: isTransporting && destPos != null ? [emtPos, destPos] : [patientPos, emtPos],
                             color: const Color(
                               0xFF2D3A8C,
                             ).withValues(alpha: 0.5),
@@ -193,43 +233,36 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'EMT is on the way!',
-                                style: TextStyle(
+                              Text(
+                                isTransporting ? 'Transporting to Hospital!' : 'EMT is on the way!',
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 14,
+                                  fontSize: 16,
                                 ),
                               ),
-                              Text(
-                                widget.ambulanceType,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 12,
+                              if (hasEmt && !isTransporting && emtPos != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  _distanceLabel(patientPos, emtPos),
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 13,
+                                  ),
                                 ),
-                              ),
+                              ] else if (isTransporting && destPos != null && hasEmt && emtPos != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  _distanceLabel(emtPos, destPos),
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
-                        if (emtPos != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              _distanceLabel(emtPos, patientPos),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                   ),
@@ -286,10 +319,10 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                         // Legend
                         Row(
                           children: [
-                            _LegendDot(color: Colors.red),
+                            _LegendDot(color: isTransporting ? Colors.green : Colors.red),
                             const SizedBox(width: 6),
                             Text(
-                              'Your location',
+                              isTransporting ? 'Hospital' : 'Your location',
                               style: TextStyle(
                                 fontSize: 13,
                                 color: isDark
@@ -301,7 +334,7 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                             _LegendDot(color: const Color(0xFF2D3A8C)),
                             const SizedBox(width: 6),
                             Text(
-                              'EMT location',
+                              'Ambulance',
                               style: TextStyle(
                                 fontSize: 13,
                                 color: isDark
@@ -334,7 +367,7 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'EMT Accepted & En Route',
+                                    isTransporting ? 'En Route to ${data['destinationHospital'] ?? 'Hospital'}' : 'EMT Accepted & En Route',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 14,
@@ -345,12 +378,15 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    hasEmt
-                                        ? 'Live location updating every 5s'
-                                        : 'Waiting for EMT location…',
+                                    isTransporting && data['hospitalTripPrice'] != null
+                                        ? 'Hospital Trip Fare: ${data['hospitalTripPrice']}'
+                                        : hasEmt
+                                            ? 'Live location updating every 5s'
+                                            : 'Waiting for EMT location…',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Colors.grey.shade500,
+                                      color: isTransporting ? Colors.green.shade700 : (isDark ? Colors.white54 : Colors.grey),
+                                      fontWeight: isTransporting ? FontWeight.w700 : FontWeight.normal,
                                     ),
                                   ),
                                 ],
@@ -634,3 +670,104 @@ class _ContactButton extends StatelessWidget {
     );
   }
 }
+
+class _ArrivedPatientView extends StatelessWidget {
+  final Map<String, dynamic> data;
+
+  const _ArrivedPatientView({required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.green.withValues(alpha: 0.1),
+                ),
+                child: const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.green,
+                  size: 64,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'EMT Has Arrived!',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'The EMT is currently assessing the patient and filling out the initial Patient Care Report. Please stand by.',
+                style: TextStyle(
+                  fontSize: 16,
+                  height: 1.5,
+                  color: isDark ? Colors.white70 : Colors.grey.shade700,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 32),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.info_outline_rounded, color: Colors.blue),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Estimated Initial Fare (Callout + EMT Travel)',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: isDark ? Colors.white70 : Colors.grey.shade700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      data['price']?.toString() ?? 'Calculating...',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.green.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
