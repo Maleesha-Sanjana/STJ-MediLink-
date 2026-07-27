@@ -14,15 +14,17 @@ service cloud.firestore {
       // Any authenticated user (patient) can create
       allow create: if request.auth != null;
 
-      // Only the patient who made it OR the EMT who accepted it can read
+      // Only the patient who made it, the EMT who accepted it, or the assigned EMT can read
       allow read: if request.auth != null &&
         (resource.data.uid == request.auth.uid ||
-         resource.data.emtUid == request.auth.uid);
+         resource.data.emtUid == request.auth.uid ||
+         resource.data.assignedEmtUid == request.auth.uid);
 
       // Patient can update (cancel), EMT can update (accept, location, call state)
       allow update: if request.auth != null &&
         (resource.data.uid == request.auth.uid ||
-         resource.data.emtUid == request.auth.uid);
+         resource.data.emtUid == request.auth.uid ||
+         resource.data.assignedEmtUid == request.auth.uid);
 
       // Messages subcollection — only the matched patient & EMT pair
       match /messages/{messageId} {

@@ -421,6 +421,8 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
       final user = FirebaseAuth.instance.currentUser;
       final caseId = 'CASE-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}-${Random().nextInt(9999).toString().padLeft(4, '0')}';
       
+      String? assignedEmtUid = await _getNearestAvailableEmt();
+
       final doc = await FirebaseFirestore.instance
           .collection('emergency_requests')
           .add({
@@ -431,7 +433,9 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
             'price': v.price,
             'latitude': _currentLocation.latitude,
             'longitude': _currentLocation.longitude,
-            'status': 'pending',
+            'status': assignedEmtUid != null ? 'assigned' : 'pending',
+            'assignedEmtUid': assignedEmtUid,
+            'rejectedBy': [],
             'createdAt': FieldValue.serverTimestamp(),
           });
       if (context.mounted) {
@@ -453,6 +457,61 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
         );
       }
     }
+  }
+
+  Future<String?> _getNearestAvailableEmt({List<dynamic> rejectedBy = const []}) async {
+    final tenMinsAgo = DateTime.now().subtract(const Duration(minutes: 10));
+    final usersSnap = await FirebaseFirestore.instance
+        .collection('users')
+        .where('role', isEqualTo: 'emt')
+        .get();
+
+    List<Map<String, dynamic>> availableEmts = [];
+    for (var doc in usersSnap.docs) {
+      if (rejectedBy.contains(doc.id)) continue;
+      
+      final data = doc.data();
+      final lastOnline = data['lastOnlineAt'] as Timestamp?;
+      if (lastOnline == null || lastOnline.toDate().isBefore(tenMinsAgo)) continue;
+      
+      final lat = data['lastLatitude'] as double?;
+      final lng = data['lastLongitude'] as double?;
+      if (lat == null || lng == null) continue;
+
+      // Check if EMT is currently active on a trip
+      final activeTripSnap = await FirebaseFirestore.instance
+          .collection('emergency_requests')
+          .where('emtUid', isEqualTo: doc.id)
+          .where('status', isEqualTo: 'accepted')
+          .limit(1)
+          .get();
+      if (activeTripSnap.docs.isNotEmpty) continue;
+
+      availableEmts.add({
+        'uid': doc.id,
+        'lat': lat,
+        'lng': lng,
+      });
+    }
+
+    if (availableEmts.isEmpty) return null;
+
+    final distance = const Distance();
+    availableEmts.sort((a, b) {
+      final distA = distance.as(
+        LengthUnit.Meter,
+        _currentLocation,
+        LatLng(a['lat'], a['lng']),
+      );
+      final distB = distance.as(
+        LengthUnit.Meter,
+        _currentLocation,
+        LatLng(b['lat'], b['lng']),
+      );
+      return distA.compareTo(distB);
+    });
+
+    return availableEmts.first['uid'] as String;
   }
 }
 
