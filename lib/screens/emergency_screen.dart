@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -418,9 +419,12 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
   ) async {
     try {
       final user = FirebaseAuth.instance.currentUser;
+      final caseId = 'CASE-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}-${Random().nextInt(9999).toString().padLeft(4, '0')}';
+      
       final doc = await FirebaseFirestore.instance
           .collection('emergency_requests')
           .add({
+            'caseId': caseId,
             'uid': user?.uid,
             'patientName': user?.displayName ?? user?.email ?? 'Patient',
             'ambulanceType': v.name,
