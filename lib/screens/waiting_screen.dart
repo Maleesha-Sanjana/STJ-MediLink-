@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:latlong2/latlong.dart';
 import 'emt_tracking_screen.dart';
 
 /// Shown after a patient submits an emergency request.
@@ -59,6 +60,82 @@ class _WaitingScreenState extends State<WaitingScreen>
     if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
+  bool _isReassigning = false;
+
+  Future<void> _reassignEmt(Map<String, dynamic> data) async {
+    if (_isReassigning) return;
+    _isReassigning = true;
+    
+    try {
+      final rejectedBy = data['rejectedBy'] as List<dynamic>? ?? [];
+      final lat = data['latitude'] as double?;
+      final lng = data['longitude'] as double?;
+      if (lat == null || lng == null) return;
+      
+      final tenMinsAgo = DateTime.now().subtract(const Duration(minutes: 10));
+      final usersSnap = await FirebaseFirestore.instance
+          .collection('users')
+          .where('role', isEqualTo: 'emt')
+          .get();
+
+      List<Map<String, dynamic>> availableEmts = [];
+      for (var doc in usersSnap.docs) {
+        if (rejectedBy.contains(doc.id)) continue;
+        
+        final uData = doc.data();
+        final lastOnline = uData['lastOnlineAt'] as Timestamp?;
+        if (lastOnline == null || lastOnline.toDate().isBefore(tenMinsAgo)) continue;
+        
+        final eLat = uData['lastLatitude'] as double?;
+        final eLng = uData['lastLongitude'] as double?;
+        if (eLat == null || eLng == null) continue;
+
+        final activeTripSnap = await FirebaseFirestore.instance
+            .collection('emergency_requests')
+            .where('emtUid', isEqualTo: doc.id)
+            .where('status', isEqualTo: 'accepted')
+            .limit(1)
+            .get();
+        if (activeTripSnap.docs.isNotEmpty) continue;
+
+        availableEmts.add({
+          'uid': doc.id,
+          'lat': eLat,
+          'lng': eLng,
+        });
+      }
+
+      String? nextEmtUid;
+      if (availableEmts.isNotEmpty) {
+        final distance = const Distance();
+        availableEmts.sort((a, b) {
+          final distA = distance.as(
+            LengthUnit.Meter,
+            LatLng(lat, lng),
+            LatLng(a['lat'], a['lng']),
+          );
+          final distB = distance.as(
+            LengthUnit.Meter,
+            LatLng(lat, lng),
+            LatLng(b['lat'], b['lng']),
+          );
+          return distA.compareTo(distB);
+        });
+        nextEmtUid = availableEmts.first['uid'] as String;
+      }
+
+      await FirebaseFirestore.instance
+          .collection('emergency_requests')
+          .doc(widget.requestId)
+          .update({
+            'status': nextEmtUid != null ? 'assigned' : 'pending',
+            'assignedEmtUid': nextEmtUid,
+          });
+    } finally {
+      _isReassigning = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -80,6 +157,8 @@ class _WaitingScreenState extends State<WaitingScreen>
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _showAcceptedAndPop(context);
             });
+          } else if (status == 'rejected') {
+            _reassignEmt(data);
           }
 
           return Scaffold(

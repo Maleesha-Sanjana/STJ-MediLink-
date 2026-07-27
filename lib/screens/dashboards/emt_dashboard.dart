@@ -11,6 +11,7 @@ import '../../theme/language_toggle_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../login_screen.dart';
 import '../chat_screen.dart';
+import '../patient_care_report_screen.dart';
 
 class EmtDashboard extends StatefulWidget {
   const EmtDashboard({super.key});
@@ -25,10 +26,50 @@ class _EmtDashboardState extends State<EmtDashboard> {
 
   String? _selectedRequestId;
   Timer? _locationTimer;
+  Timer? _availabilityTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startAvailabilityPublishing();
+  }
+
+  void _startAvailabilityPublishing() {
+    _publishAvailability();
+    _availabilityTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      _publishAvailability();
+    });
+  }
+
+  Future<void> _publishAvailability() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    try {
+      LocationPermission perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.deniedForever) return;
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .update({
+            'lastLatitude': pos.latitude,
+            'lastLongitude': pos.longitude,
+            'lastOnlineAt': FieldValue.serverTimestamp(),
+          });
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
     _locationTimer?.cancel();
+    _availabilityTimer?.cancel();
     super.dispose();
   }
 
@@ -101,6 +142,37 @@ class _EmtDashboardState extends State<EmtDashboard> {
             'emtUpdatedAt': FieldValue.serverTimestamp(),
           });
     } catch (_) {}
+  }
+
+  Future<void> _rejectRequest(String docId) async {
+    final user = FirebaseAuth.instance.currentUser;
+    await FirebaseFirestore.instance
+        .collection('emergency_requests')
+        .doc(docId)
+        .update({
+          'status': 'rejected',
+          'rejectedBy': FieldValue.arrayUnion([user?.uid]),
+        });
+    setState(() => _selectedRequestId = null);
+  }
+
+  Future<void> _markArrived(String docId, Map<String, dynamic> data) async {
+    await FirebaseFirestore.instance
+        .collection('emergency_requests')
+        .doc(docId)
+        .update({'status': 'arrived'});
+    
+    if (mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PatientCareReportScreen(
+            requestId: docId,
+            initialData: data,
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -224,6 +296,14 @@ class _EmtDashboardState extends State<EmtDashboard> {
                         ),
                       ),
                     ),
+                    const SizedBox(width: 8),
+                    // Arrived button
+                    _ActionChip(
+                      icon: Icons.location_on,
+                      label: 'Arrived',
+                      color: Colors.orange.shade700,
+                      onTap: () => _markArrived(doc.id, data),
+                    ),
                   ],
                 ),
               );
@@ -234,7 +314,8 @@ class _EmtDashboardState extends State<EmtDashboard> {
             child: StreamBuilder<QuerySnapshot>(
               stream: FirebaseFirestore.instance
                   .collection('emergency_requests')
-                  .where('status', isEqualTo: 'pending')
+                  .where('status', isEqualTo: 'assigned')
+                  .where('assignedEmtUid', isEqualTo: FirebaseAuth.instance.currentUser?.uid)
                   .snapshots(),
               builder: (context, snapshot) {
                 // Show errors so we can debug
@@ -494,6 +575,7 @@ class _EmtDashboardState extends State<EmtDashboard> {
                                       isDark: isDark,
                                       onTap: () => _focusRequest(doc),
                                       onAccept: () => _acceptRequest(doc.id),
+                                      onReject: () => _rejectRequest(doc.id),
                                     );
                                   },
                                 ),
@@ -521,6 +603,7 @@ class _RequestCard extends StatelessWidget {
   final bool isDark;
   final VoidCallback onTap;
   final VoidCallback onAccept;
+  final VoidCallback onReject;
 
   const _RequestCard({
     required this.data,
@@ -528,6 +611,7 @@ class _RequestCard extends StatelessWidget {
     required this.isDark,
     required this.onTap,
     required this.onAccept,
+    required this.onReject,
   });
 
   @override
@@ -606,26 +690,51 @@ class _RequestCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            ElevatedButton(
-              onPressed: onAccept,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+            Column(
+              children: [
+                ElevatedButton(
+                  onPressed: onAccept,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: const Text(
+                    'Accept',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
                 ),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                const SizedBox(height: 6),
+                OutlinedButton(
+                  onPressed: onReject,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.grey.shade700,
+                    side: BorderSide(color: Colors.grey.shade400),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: const Text(
+                    'Reject',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
                 ),
-                elevation: 0,
-              ),
-              child: const Text(
-                'Accept',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-              ),
+              ],
             ),
           ],
         ),
