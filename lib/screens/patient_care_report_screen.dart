@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'hospital_selection_screen.dart';
 
 class PatientCareReportScreen extends StatefulWidget {
   final String requestId;
@@ -686,19 +687,105 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
   }
 
   Future<void> _submitForm(BuildContext context) async {
-    // Add dummy submit to show loading then success
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (_) => const Center(child: CircularProgressIndicator()),
     );
-    await Future.delayed(const Duration(seconds: 2));
-    if (mounted) {
-      Navigator.pop(context); // pop dialog
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Report submitted successfully!')),
-      );
-      Navigator.pop(context); // pop screen back to dashboard
+
+    try {
+      final reportData = {
+        'patientInfo': {
+          'name': _nameCtrl.text,
+          'nic': _nicCtrl.text,
+          'age': _ageCtrl.text,
+          'gender': _gender,
+          'contact': _contactCtrl.text,
+          'bloodGroup': _bloodGroup,
+          'address': _addressCtrl.text,
+          'guardianName': _guardianNameCtrl.text,
+          'guardianRel': _guardianRelCtrl.text,
+        },
+        'emergencyDetails': {
+          'emergencyType': _emergencyType,
+          'chiefComplaint': _complaintCtrl.text,
+          'symptoms': _symptomsCtrl.text,
+          'consciousLevel': _consciousLevel,
+          'painLevel': _painLevel,
+        },
+        'primarySurvey': {
+          'airway': _airway,
+          'breathing': _breathing,
+          'circulation': _circulation,
+          'disability': _disability,
+          'exposure': _exposure,
+        },
+        'vitals': _vitalsTimeline,
+        'medicalHistory': {
+          'signsSymptoms': _sampleSCtrl.text,
+          'allergies': _sampleACtrl.text,
+          'medications': _sampleMCtrl.text,
+          'pastMedicalHistory': _samplePCtrl.text,
+          'lastMeal': _sampleLCtrl.text,
+          'events': _sampleECtrl.text,
+          'knownConditions': _knownConditions,
+        },
+        'treatment': {
+          'airway': _treatmentAirway,
+          'o2Flow': _o2FlowCtrl.text,
+          'cardiovascular': _treatmentCardio,
+          'immobilization': _treatmentImmobi,
+          'medication': _medicationCtrl.text,
+          'dose': _medDoseCtrl.text,
+          'route': _medRouteCtrl.text,
+          'time': _medTimeCtrl.text,
+        },
+        'transport': {
+          'type': _transportType,
+          'departureTime': _departureTimeCtrl.text,
+          'arrivalTime': _arrivalTimeCtrl.text,
+          'distance': _distanceCoveredCtrl.text,
+        },
+        'handover': {
+          'hospital': _hospitalNameCtrl.text,
+          'doctorNurse': _doctorNameCtrl.text,
+          'time': _handoverTimeCtrl.text,
+          'patientCondition': _patientConditionArrival,
+          'notes': _handoverNotesCtrl.text,
+        },
+        'submittedAt': FieldValue.serverTimestamp(),
+      };
+
+      await FirebaseFirestore.instance
+          .collection('emergency_requests')
+          .doc(widget.requestId)
+          .update({
+            'status': 'completed',
+            'patientCareReport': reportData,
+          });
+
+      if (mounted) {
+        Navigator.pop(context); // pop dialog
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Report submitted successfully!')),
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => HospitalSelectionScreen(
+              requestId: widget.requestId,
+              ambulanceType: widget.initialData['ambulanceType'] ?? 'Basic',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        Navigator.pop(context); // pop dialog
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error saving report: $e'), backgroundColor: Colors.red),
+        );
+      }
     }
   }
 
