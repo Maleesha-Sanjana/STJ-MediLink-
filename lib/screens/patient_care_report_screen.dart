@@ -328,31 +328,6 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                         activeColor: _painLevel > 6 ? Colors.red : (_painLevel > 3 ? Colors.orange : Colors.green),
                         onChanged: (v) => setState(() => _painLevel = v),
                       ),
-                      // AI Box Placeholder
-                      Container(
-                        margin: const EdgeInsets.only(top: 16),
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.red.withValues(alpha: 0.05),
-                          border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.psychology, color: Colors.red, size: 32),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: const [
-                                  Text('AI Severity Classification', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
-                                  Text('Analyzing based on inputs...', style: TextStyle(fontSize: 12)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -623,43 +598,6 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
 
               const SizedBox(height: 24),
 
-              _buildSectionHeader('8. AI HOSPITAL RECOMMENDATION', Icons.local_hospital),
-              Card(
-                color: cardColor,
-                elevation: 2,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text('AI RECOMMENDED HOSPITAL', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                            SizedBox(height: 8),
-                            Text('Asiri Surgical Hospital - Galle', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.green)),
-                            Text('Distance: 3.2 km | ETA: 10 min'),
-                            Text('Confidence Score: 4.8 / 5', style: TextStyle(color: Colors.orange)),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text('REASON FOR RECOMMENDATION', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                            Text('- Cardiac unit available\n- ICU available\n- Shortest distance'),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -667,7 +605,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildSectionHeader('9. TRANSPORT DETAILS', Icons.directions_car),
+                        _buildSectionHeader('8. TRANSPORT DETAILS', Icons.directions_car),
                         Card(
                           color: cardColor,
                           elevation: 2,
@@ -697,7 +635,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildSectionHeader('10. PATIENT HANDOVER', Icons.handshake),
+                        _buildSectionHeader('9. PATIENT HANDOVER', Icons.handshake),
                         Card(
                           color: cardColor,
                           elevation: 2,
@@ -785,12 +723,14 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
         children: [
           Icon(icon, color: const Color(0xFF2D3A8C), size: 20),
           const SizedBox(width: 8),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF2D3A8C),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF2D3A8C),
+              ),
             ),
           ),
         ],
