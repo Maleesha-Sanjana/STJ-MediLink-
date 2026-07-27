@@ -321,6 +321,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medicalNotesHint => 'எ.கா. நீரிழிவு, பென்சிலின் ஒவ்வாமை…';
 
   @override
+  String get medicalHistory => 'மருத்துவ வரலாறு';
+
+  @override
+  String get medicalHistoryHint =>
+      'கடந்தகால நோய்கள், அறுவை சிகிச்சைகள், குடும்ப வரலாறு…';
+
+  @override
   String get emergencyContact => 'அவசர தொடர்பு';
 
   @override
@@ -340,4 +347,16 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get genderPreferNot => 'கூற விரும்பவில்லை';
+
+  @override
+  String get paymentDetails => 'கட்டண விவரங்கள்';
+
+  @override
+  String get cardNumber => 'அட்டை எண்';
+
+  @override
+  String get expiryDate => 'காலாவதி தேதி (MM/YY)';
+
+  @override
+  String get cvv => 'CVV';
 }

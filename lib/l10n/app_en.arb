@@ -124,11 +124,17 @@
   "selectBloodType": "Select blood type",
   "medicalNotes": "Medical Notes / Allergies",
   "medicalNotesHint": "e.g. Diabetic, allergic to penicillin…",
+  "medicalHistory": "Medical History",
+  "medicalHistoryHint": "Past illnesses, surgeries, family history…",
   "emergencyContact": "Emergency Contact",
   "contactName": "Contact Name",
   "contactPhone": "Contact Phone",
   "genderMale": "Male",
   "genderFemale": "Female",
   "genderOther": "Other",
-  "genderPreferNot": "Prefer not to say"
+  "genderPreferNot": "Prefer not to say",
+  "paymentDetails": "Payment Details",
+  "cardNumber": "Card Number",
+  "expiryDate": "Expiry Date (MM/YY)",
+  "cvv": "CVV"
 }

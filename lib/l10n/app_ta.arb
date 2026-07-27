@@ -124,11 +124,17 @@
   "selectBloodType": "இரத்த வகை தேர்வு செய்க",
   "medicalNotes": "மருத்துவ குறிப்புகள் / ஒவ்வாமை",
   "medicalNotesHint": "எ.கா. நீரிழிவு, பென்சிலின் ஒவ்வாமை…",
+  "medicalHistory": "மருத்துவ வரலாறு",
+  "medicalHistoryHint": "கடந்தகால நோய்கள், அறுவை சிகிச்சைகள், குடும்ப வரலாறு…",
   "emergencyContact": "அவசர தொடர்பு",
   "contactName": "தொடர்பு பெயர்",
   "contactPhone": "தொடர்பு தொலைபேசி",
   "genderMale": "ஆண்",
   "genderFemale": "பெண்",
   "genderOther": "மற்றவை",
-  "genderPreferNot": "கூற விரும்பவில்லை"
+  "genderPreferNot": "கூற விரும்பவில்லை",
+  "paymentDetails": "கட்டண விவரங்கள்",
+  "cardNumber": "அட்டை எண்",
+  "expiryDate": "காலாவதி தேதி (MM/YY)",
+  "cvv": "CVV"
 }

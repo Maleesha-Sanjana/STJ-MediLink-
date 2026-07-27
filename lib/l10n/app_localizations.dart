@@ -694,6 +694,18 @@ abstract class AppLocalizations {
   /// **'e.g. Diabetic, allergic to penicillin…'**
   String get medicalNotesHint;
 
+  /// No description provided for @medicalHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical History'**
+  String get medicalHistory;
+
+  /// No description provided for @medicalHistoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Past illnesses, surgeries, family history…'**
+  String get medicalHistoryHint;
+
   /// No description provided for @emergencyContact.
   ///
   /// In en, this message translates to:
@@ -735,6 +747,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prefer not to say'**
   String get genderPreferNot;
+
+  /// No description provided for @paymentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Details'**
+  String get paymentDetails;
+
+  /// No description provided for @cardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Number'**
+  String get cardNumber;
+
+  /// No description provided for @expiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry Date (MM/YY)'**
+  String get expiryDate;
+
+  /// No description provided for @cvv.
+  ///
+  /// In en, this message translates to:
+  /// **'CVV'**
+  String get cvv;
 }
 
 class _AppLocalizationsDelegate

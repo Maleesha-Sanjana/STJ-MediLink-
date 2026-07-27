@@ -319,6 +319,12 @@ class AppLocalizationsSi extends AppLocalizations {
   String get medicalNotesHint => 'උදා: දියවැඩියාව, පෙනිසිලින් සඳහා අසාත්මිකතා…';
 
   @override
+  String get medicalHistory => 'වෛද්‍ය ඉතිහාසය';
+
+  @override
+  String get medicalHistoryHint => 'පෙර රෝග, ශල්‍යකර්ම, පවුලේ ඉතිහාසය…';
+
+  @override
   String get emergencyContact => 'හදිසි සම්බන්ධතාව';
 
   @override
@@ -338,4 +344,16 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get genderPreferNot => 'කීමට කැමති නැත';
+
+  @override
+  String get paymentDetails => 'ගෙවීම් විස්තර';
+
+  @override
+  String get cardNumber => 'කාඩ්පත් අංකය';
+
+  @override
+  String get expiryDate => 'කල් ඉකුත් වන දිනය (MM/YY)';
+
+  @override
+  String get cvv => 'CVV';
 }
