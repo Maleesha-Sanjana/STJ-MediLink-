@@ -334,5 +334,11 @@
         "type": "String"
       }
     }
-  }
+  },
+
+  "cancelTrip": "Cancel Trip",
+  "cancelTripConfirm": "Are you sure you want to cancel this emergency request?",
+  "tripCancelled": "The trip has been cancelled.",
+  "yesCancel": "Yes, Cancel",
+  "noKeep": "No, Keep"
 }

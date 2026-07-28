@@ -1389,6 +1389,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error saving report: {error}'**
   String errorSavingReport(String error);
+
+  /// No description provided for @cancelTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Trip'**
+  String get cancelTrip;
+
+  /// No description provided for @cancelTripConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to cancel this emergency request?'**
+  String get cancelTripConfirm;
+
+  /// No description provided for @tripCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip has been cancelled.'**
+  String get tripCancelled;
+
+  /// No description provided for @yesCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, Cancel'**
+  String get yesCancel;
+
+  /// No description provided for @noKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'No, Keep'**
+  String get noKeep;
 }
 
 class _AppLocalizationsDelegate

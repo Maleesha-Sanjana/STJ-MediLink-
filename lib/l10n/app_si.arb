@@ -311,5 +311,11 @@
   "handoverNotes": "භාරදීමේ සටහන්",
   "submitPcr": "රෝගී සත්කාර වාර්තාව ඉදිරිපත් කරන්න",
   "reportSubmitted": "වාර්තාව සාර්ථකව ඉදිරිපත් කරන ලදි!",
-  "errorSavingReport": "වාර්තාව සුරැකීමේ දෝෂයක්: {error}"
+  "errorSavingReport": "වාර්තාව සුරැකීමේ දෝෂයක්: {error}",
+
+  "cancelTrip": "ගමන අවලංගු කරන්න",
+  "cancelTripConfirm": "ඔබට මෙම හදිසි ඉල්ලීම අවලංගු කිරීමට අවශ්‍යද?",
+  "tripCancelled": "ගමන අවලංගු කරන ලදී.",
+  "yesCancel": "ඔව්, අවලංගු කරන්න",
+  "noKeep": "නැත"
 }
