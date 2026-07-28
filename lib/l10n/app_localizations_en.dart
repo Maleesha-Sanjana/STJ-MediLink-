@@ -689,4 +689,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorSavingReport(String error) {
     return 'Error saving report: $error';
   }
+
+  @override
+  String get cancelTrip => 'Cancel Trip';
+
+  @override
+  String get cancelTripConfirm =>
+      'Are you sure you want to cancel this emergency request?';
+
+  @override
+  String get tripCancelled => 'The trip has been cancelled.';
+
+  @override
+  String get yesCancel => 'Yes, Cancel';
+
+  @override
+  String get noKeep => 'No, Keep';
 }

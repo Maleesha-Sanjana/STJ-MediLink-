@@ -690,4 +690,19 @@ class AppLocalizationsSi extends AppLocalizations {
   String errorSavingReport(String error) {
     return 'වාර්තාව සුරැකීමේ දෝෂයක්: $error';
   }
+
+  @override
+  String get cancelTrip => 'ගමන අවලංගු කරන්න';
+
+  @override
+  String get cancelTripConfirm => 'ඔබට මෙම හදිසි ඉල්ලීම අවලංගු කිරීමට අවශ්‍යද?';
+
+  @override
+  String get tripCancelled => 'ගමන අවලංගු කරන ලදී.';
+
+  @override
+  String get yesCancel => 'ඔව්, අවලංගු කරන්න';
+
+  @override
+  String get noKeep => 'නැත';
 }

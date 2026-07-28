@@ -695,4 +695,20 @@ class AppLocalizationsTa extends AppLocalizations {
   String errorSavingReport(String error) {
     return 'அறிக்கையைச் சேமிப்பதில் பிழை: $error';
   }
+
+  @override
+  String get cancelTrip => 'பயணத்தை ரத்துசெய்';
+
+  @override
+  String get cancelTripConfirm =>
+      'இந்த அவசர கோரிக்கையை ரத்துசெய்ய உறுதியாக இருக்கிறீர்களா?';
+
+  @override
+  String get tripCancelled => 'பயணம் ரத்துசெய்யப்பட்டது.';
+
+  @override
+  String get yesCancel => 'ஆம், ரத்துசெய்';
+
+  @override
+  String get noKeep => 'இல்லை';
 }
