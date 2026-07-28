@@ -6,6 +6,7 @@ class Hospital {
   final double latitude;
   final double longitude;
   final DateTime? createdAt;
+  final List<String> features;
 
   const Hospital({
     required this.id,
@@ -13,6 +14,7 @@ class Hospital {
     required this.latitude,
     required this.longitude,
     this.createdAt,
+    this.features = const [],
   });
 
   factory Hospital.fromMap(String id, Map<String, dynamic> data) {
@@ -22,6 +24,7 @@ class Hospital {
       latitude: (data['latitude'] ?? 0).toDouble(),
       longitude: (data['longitude'] ?? 0).toDouble(),
       createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
+      features: List<String>.from(data['features'] ?? []),
     );
   }
 
@@ -31,6 +34,7 @@ class Hospital {
       'latitude': latitude,
       'longitude': longitude,
       'createdAt': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
+      'features': features,
     };
   }
 }

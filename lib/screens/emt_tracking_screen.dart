@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'chat_screen.dart';
 import 'voice_call_screen.dart';
 import '../services/agora_service.dart';
+import '../services/routing_service.dart';
 import '../l10n/app_localizations.dart';
 
 /// Shown to the patient after EMT accepts.
@@ -31,6 +32,26 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
   late AnimationController _pulseCtrl;
   late Animation<double> _pulse;
   bool _hasFitBounds = false;
+  List<LatLng> _routePoints = [];
+  DateTime? _lastRouteFetch;
+  LatLng? _lastRouteEnd;
+
+  Future<void> _fetchRouteIfNeeded(LatLng start, LatLng end) async {
+    final now = DateTime.now();
+    if (_lastRouteFetch == null ||
+        now.difference(_lastRouteFetch!).inSeconds > 10 ||
+        _lastRouteEnd != end) {
+      _lastRouteFetch = now;
+      _lastRouteEnd = end;
+      final points = await RoutingService.getRoute(start, end);
+      if (mounted && points.isNotEmpty) {
+        setState(() {
+          _routePoints = points;
+        });
+      }
+    }
+  }
+
 
   @override
   void initState() {
@@ -101,6 +122,20 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
           
           final destPos = isTransporting ? LatLng(destLat, destLng) : null;
           final emtPos = hasEmt ? LatLng(emtLat, emtLng) : null;
+
+          
+          // Fetch route points
+          if (hasEmt) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                if (isTransporting && destPos != null) {
+                  _fetchRouteIfNeeded(emtPos!, destPos);
+                } else {
+                  _fetchRouteIfNeeded(emtPos!, patientPos);
+                }
+              }
+            });
+          }
 
           // Auto-fit bounds if we have two points and haven't fit yet
           if (hasEmt && !_hasFitBounds) {
@@ -189,12 +224,12 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                       PolylineLayer(
                         polylines: [
                           Polyline(
-                            points: isTransporting && destPos != null ? [emtPos, destPos] : [patientPos, emtPos],
+                            points: _routePoints.isNotEmpty ? _routePoints : (isTransporting && destPos != null ? [emtPos, destPos] : [patientPos, emtPos]),
                             color: const Color(
                               0xFF2D3A8C,
                             ).withValues(alpha: 0.5),
                             strokeWidth: 3,
-                            pattern: const StrokePattern.dotted(),
+                            // pattern: const StrokePattern.dotted(),
                           ),
                         ],
                       ),
