@@ -90,11 +90,11 @@ class _AdminDashboardState extends State<AdminDashboard>
         ],
         bottom: TabBar(
           controller: _mainTabController,
-          tabs: const [
+          tabs: [
             Tab(icon: Icon(Icons.people_alt_rounded), text: 'Employees'),
             Tab(icon: Icon(Icons.airport_shuttle_rounded), text: 'Vehicles'),
             Tab(icon: Icon(Icons.people_rounded), text: 'Patients'),
-            Tab(icon: Icon(Icons.local_hospital_rounded), text: 'Hospitals'),
+            Tab(icon: const Icon(Icons.local_hospital_rounded), text: AppLocalizations.of(context)!.hospitalsTab),
           ],
         ),
         elevation: 0,
@@ -271,7 +271,7 @@ class _VehiclesTab extends StatelessWidget {
             ),
             backgroundColor: Colors.red,
             icon: const Icon(Icons.add_rounded, color: Colors.white),
-            label: const Text(
+            label: Text(
               'Add Vehicle',
               style: TextStyle(
                 color: Colors.white,
@@ -448,7 +448,7 @@ class _VehicleCard extends StatelessWidget {
               await VehicleService().deleteVehicle(vehicle.id);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text('Vehicle deleted'),
                     backgroundColor: Colors.red,
                   ),
@@ -509,7 +509,7 @@ class _VehicleDialogState extends State<_VehicleDialog> {
   Future<void> _save() async {
     if (_numberCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Vehicle number is required'),
           backgroundColor: Colors.red,
         ),
@@ -1011,7 +1011,7 @@ class _UserCard extends StatelessWidget {
               await UserService().deleteUser(user.uid);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text('Account deleted'),
                     backgroundColor: Colors.red,
                   ),
@@ -1055,7 +1055,7 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
   Future<void> _create() async {
     if (_emailCtrl.text.isEmpty || _passCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Email and password are required'),
           backgroundColor: Colors.red,
         ),
@@ -1064,7 +1064,7 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
     }
     if (_phoneCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Phone number is required'),
           backgroundColor: Colors.red,
         ),
@@ -1073,7 +1073,7 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
     }
     if (_passCtrl.text.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Password must be at least 6 characters'),
           backgroundColor: Colors.red,
         ),
@@ -1286,7 +1286,7 @@ class _EditUserDialogState extends State<_EditUserDialog> {
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Account updated successfully'),
             backgroundColor: Colors.green,
           ),
@@ -1606,7 +1606,7 @@ class _DriverCard extends StatelessWidget {
               await DriverService().deleteDriver(driver.id);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text('Driver deleted'),
                     backgroundColor: Colors.red,
                   ),
@@ -1666,7 +1666,7 @@ class _DriverDialogState extends State<_DriverDialog> {
         _phoneCtrl.text.isEmpty ||
         _licenseCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Name, phone and license number are required'),
           backgroundColor: Colors.red,
         ),
@@ -1822,7 +1822,7 @@ class _HospitalsTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'No hospitals added yet',
+                      AppLocalizations.of(context)!.noHospitals,
                       style: TextStyle(
                         color: Colors.grey.shade500,
                         fontSize: 15,
@@ -1852,8 +1852,8 @@ class _HospitalsTab extends StatelessWidget {
             ),
             backgroundColor: Colors.blue,
             icon: const Icon(Icons.add_location_alt_rounded, color: Colors.white),
-            label: const Text(
-              'Add Hospital',
+            label: Text(
+              AppLocalizations.of(context)!.addHospital,
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
@@ -1938,7 +1938,7 @@ class _HospitalCard extends StatelessWidget {
               TextButton.icon(
                 onPressed: () => _confirmDelete(context),
                 icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                label: const Text('Delete'),
+                label: Text('Delete'),
                 style: TextButton.styleFrom(foregroundColor: Colors.red),
               ),
             ],
@@ -1952,12 +1952,12 @@ class _HospitalCard extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete Hospital'),
-        content: Text('Delete hospital ${hospital.name}?'),
+        title: Text(AppLocalizations.of(context)!.deleteHospital),
+        content: Text(AppLocalizations.of(context)!.deleteHospitalConfirm(hospital.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text('Cancel'),
           ),
           TextButton(
             onPressed: () async {
@@ -1965,14 +1965,14 @@ class _HospitalCard extends StatelessWidget {
               await HospitalService().deleteHospital(hospital.id);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Hospital deleted'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context)!.hospitalDeleted),
                     backgroundColor: Colors.red,
                   ),
                 );
               }
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -2033,8 +2033,8 @@ class _HospitalDialogState extends State<_HospitalDialog> {
   Future<void> _save() async {
     if (_nameCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Hospital name is required'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.hospitalNameRequired),
           backgroundColor: Colors.red,
         ),
       );
@@ -2042,8 +2042,8 @@ class _HospitalDialogState extends State<_HospitalDialog> {
     }
     if (_position == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fetch the location first'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.fetchLocationFirst),
           backgroundColor: Colors.red,
         ),
       );
@@ -2063,8 +2063,8 @@ class _HospitalDialogState extends State<_HospitalDialog> {
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Hospital registered successfully!'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.hospitalRegistered),
             backgroundColor: Colors.green,
           ),
         );
@@ -2083,12 +2083,12 @@ class _HospitalDialogState extends State<_HospitalDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
-          Icon(Icons.add_location_alt_rounded, color: Colors.blue, size: 22),
+          const Icon(Icons.add_location_alt_rounded, color: Colors.blue, size: 22),
           SizedBox(width: 8),
           Text(
-            'Register Hospital',
+            AppLocalizations.of(context)!.registerHospital,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ],
@@ -2100,7 +2100,7 @@ class _HospitalDialogState extends State<_HospitalDialog> {
           TextField(
             controller: _nameCtrl,
             decoration: InputDecoration(
-              hintText: 'Hospital Name',
+              hintText: AppLocalizations.of(context)!.hospitalName,
               prefixIcon: const Icon(Icons.local_hospital_rounded, color: Color(0xFF9FA8DA), size: 20),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
             ),
@@ -2118,7 +2118,7 @@ class _HospitalDialogState extends State<_HospitalDialog> {
                 children: [
                   const Icon(Icons.check_circle_rounded, color: Colors.green),
                   const SizedBox(height: 4),
-                  const Text('Location Acquired', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+                  Text(AppLocalizations.of(context)!.locationAcquired, style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
                   Text(
                     'Lat: ${_position!.latitude.toStringAsFixed(4)}\nLng: ${_position!.longitude.toStringAsFixed(4)}',
                     textAlign: TextAlign.center,
@@ -2131,7 +2131,7 @@ class _HospitalDialogState extends State<_HospitalDialog> {
             ElevatedButton.icon(
               onPressed: _loading ? null : _fetchLocation,
               icon: const Icon(Icons.my_location_rounded),
-              label: const Text('Fetch Current Location'),
+              label: Text(AppLocalizations.of(context)!.fetchLocation),
             ),
           ],
         ],
@@ -2139,7 +2139,7 @@ class _HospitalDialogState extends State<_HospitalDialog> {
       actions: [
         TextButton(
           onPressed: _loading ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text('Cancel'),
         ),
         ElevatedButton(
           onPressed: _loading ? null : _save,
@@ -2153,7 +2153,7 @@ class _HospitalDialogState extends State<_HospitalDialog> {
                   width: 18,
                   child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                 )
-              : const Text('Register'),
+              : Text(AppLocalizations.of(context)!.register),
         ),
       ],
     );
