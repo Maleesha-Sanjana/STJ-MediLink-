@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'chat_screen.dart';
 import 'voice_call_screen.dart';
 import '../services/agora_service.dart';
+import '../l10n/app_localizations.dart';
 
 /// Shown to the patient after EMT accepts.
 /// Displays a live map with the patient's location (red) and
@@ -61,10 +62,10 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
   String _distanceLabel(LatLng a, LatLng b) {
     final meters = const Distance().as(LengthUnit.Meter, a, b);
     final mins = (meters / 500).ceil(); // ~30 km/h
-    final timeStr = mins < 1 ? 'Arriving now' : '$mins min away';
+    final timeStr = mins < 1 ? AppLocalizations.of(context)!.arrivingNow : '$mins min away';
     
-    if (meters < 1000) return '${meters.round()} m away • $timeStr';
-    return '${(meters / 1000).toStringAsFixed(1)} km away • $timeStr';
+    if (meters < 1000) return AppLocalizations.of(context)!.mAwayTime(meters.round().toString(), timeStr);
+    return AppLocalizations.of(context)!.kmAwayTime((meters / 1000).toStringAsFixed(1), timeStr);
   }
 
   @override
@@ -234,7 +235,7 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                isTransporting ? 'Transporting to Hospital!' : 'EMT is on the way!',
+                                isTransporting ? AppLocalizations.of(context)!.transportingToHospital : AppLocalizations.of(context)!.emtOnTheWay,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w700,
@@ -367,7 +368,7 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    isTransporting ? 'En Route to ${data['destinationHospital'] ?? 'Hospital'}' : 'EMT Accepted & En Route',
+                                    isTransporting ? 'En Route to ${data['destinationHospital'] ?? 'Hospital'}' : AppLocalizations.of(context)!.emtAcceptedEnRoute,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 14,
@@ -379,10 +380,10 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                                   const SizedBox(height: 2),
                                   Text(
                                     isTransporting && data['hospitalTripPrice'] != null
-                                        ? 'Hospital Trip Fare: ${data['hospitalTripPrice']}'
+                                        ? AppLocalizations.of(context)!.hospitalTripFare(data['hospitalTripPrice'].toString())
                                         : hasEmt
-                                            ? 'Live location updating every 5s'
-                                            : 'Waiting for EMT location…',
+                                            ? AppLocalizations.of(context)!.liveLocationUpdating
+                                            : AppLocalizations.of(context)!.waitingForEmtLocation,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: isTransporting ? Colors.green.shade700 : (isDark ? Colors.white54 : Colors.grey),
@@ -701,7 +702,7 @@ class _ArrivedPatientView extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                'EMT Has Arrived!',
+                AppLocalizations.of(context)!.emtHasArrived,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
@@ -711,7 +712,7 @@ class _ArrivedPatientView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'The EMT is currently assessing the patient and filling out the initial Patient Care Report. Please stand by.',
+                AppLocalizations.of(context)!.emtAssessing,
                 style: TextStyle(
                   fontSize: 16,
                   height: 1.5,
@@ -741,7 +742,7 @@ class _ArrivedPatientView extends StatelessWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Estimated Initial Fare (Callout + EMT Travel)',
+                            AppLocalizations.of(context)!.estimatedInitialFare,
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -753,7 +754,7 @@ class _ArrivedPatientView extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      data['price']?.toString() ?? 'Calculating...',
+                      data['price']?.toString() ?? AppLocalizations.of(context)!.calculating,
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,

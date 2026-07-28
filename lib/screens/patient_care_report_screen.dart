@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'hospital_selection_screen.dart';
 
@@ -155,7 +156,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Patient Care Report'),
+        title: Text(AppLocalizations.of(context)!.pcrTitle),
         backgroundColor: const Color(0xFF2D3A8C),
         foregroundColor: Colors.white,
       ),
@@ -177,7 +178,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                     children: [
                       TextFormField(
                         controller: _nameCtrl,
-                        decoration: const InputDecoration(labelText: 'Full Name'),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context)!.fullName),
                       ),
                       const SizedBox(height: 12),
                       Row(
@@ -185,14 +186,14 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                           Expanded(
                             child: TextFormField(
                               controller: _nicCtrl,
-                              decoration: const InputDecoration(labelText: 'NIC / Passport No.'),
+                              decoration: InputDecoration(labelText: AppLocalizations.of(context)!.nicPassport),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: TextFormField(
                               controller: _ageCtrl,
-                              decoration: const InputDecoration(labelText: 'Age'),
+                              decoration: InputDecoration(labelText: AppLocalizations.of(context)!.age),
                               keyboardType: TextInputType.number,
                             ),
                           ),
@@ -203,7 +204,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              decoration: const InputDecoration(labelText: 'Gender'),
+                              decoration: InputDecoration(labelText: AppLocalizations.of(context)!.gender),
                               value: _gender,
                               items: ['Male', 'Female'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
                               onChanged: (v) => setState(() => _gender = v),
@@ -212,7 +213,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              decoration: const InputDecoration(labelText: 'Blood Group'),
+                              decoration: InputDecoration(labelText: AppLocalizations.of(context)!.bloodGroup),
                               value: _bloodGroup,
                               items: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
                               onChanged: (v) => setState(() => _bloodGroup = v),
@@ -223,13 +224,13 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _contactCtrl,
-                        decoration: const InputDecoration(labelText: 'Contact No.'),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context)!.contactNo),
                         keyboardType: TextInputType.phone,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _addressCtrl,
-                        decoration: const InputDecoration(labelText: 'Address'),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context)!.address),
                       ),
                       const SizedBox(height: 12),
                       Row(
@@ -237,14 +238,14 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                           Expanded(
                             child: TextFormField(
                               controller: _guardianNameCtrl,
-                              decoration: const InputDecoration(labelText: 'Guardian / Next of Kin'),
+                              decoration: InputDecoration(labelText: AppLocalizations.of(context)!.guardianNextOfKin),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: TextFormField(
                               controller: _guardianRelCtrl,
-                              decoration: const InputDecoration(labelText: 'Relationship'),
+                              decoration: InputDecoration(labelText: AppLocalizations.of(context)!.relationship),
                             ),
                           ),
                         ],
@@ -252,7 +253,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _guardianContactCtrl,
-                        decoration: const InputDecoration(labelText: 'Guardian Contact No.'),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context)!.guardianContactNo),
                         keyboardType: TextInputType.phone,
                       ),
                       const SizedBox(height: 16),
@@ -263,7 +264,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                             child: OutlinedButton.icon(
                               onPressed: () {},
                               icon: const Icon(Icons.camera_alt),
-                              label: const Text('ID Front'),
+                              label: Text(AppLocalizations.of(context)!.idFront),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -271,7 +272,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                             child: OutlinedButton.icon(
                               onPressed: () {},
                               icon: const Icon(Icons.camera_alt),
-                              label: const Text('ID Back'),
+                              label: Text(AppLocalizations.of(context)!.idBack),
                             ),
                           ),
                         ],
@@ -294,7 +295,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       DropdownButtonFormField<String>(
-                        decoration: const InputDecoration(labelText: 'Emergency Type'),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context)!.emergencyType),
                         value: _emergencyType,
                         items: ['Medical', 'Trauma', 'Obstetric', 'Pediatric'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
                         onChanged: (v) => setState(() => _emergencyType = v),
@@ -302,24 +303,24 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _complaintCtrl,
-                        decoration: const InputDecoration(labelText: 'Chief Complaint / Description'),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context)!.chiefComplaint),
                         maxLines: 2,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _symptomsCtrl,
-                        decoration: const InputDecoration(labelText: 'Symptoms'),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context)!.symptoms),
                         maxLines: 2,
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
-                        decoration: const InputDecoration(labelText: 'Conscious Level'),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context)!.consciousLevel),
                         value: _consciousLevel,
                         items: ['Conscious', 'Unconscious', 'Responds to Pain'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
                         onChanged: (v) => setState(() => _consciousLevel = v),
                       ),
                       const SizedBox(height: 20),
-                      const Text('Pain Level (0 - 10)', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(AppLocalizations.of(context)!.painLevel010, style: const TextStyle(fontWeight: FontWeight.w600)),
                       Slider(
                         value: _painLevel,
                         min: 0,
@@ -345,90 +346,90 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('A - Airway', style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text(AppLocalizations.of(context)!.aAirway, style: const TextStyle(fontWeight: FontWeight.bold)),
                       Wrap(
                         children: _airway.keys.map((k) => _buildCheckbox(k, _airway[k]!, (v) => setState(() => _airway[k] = v!))).toList(),
                       ),
                       SwitchListTile(
-                        title: const Text('Airway Managed?'),
+                        title: Text(AppLocalizations.of(context)!.airwayManaged),
                         value: _airwayManaged,
                         onChanged: (v) => setState(() => _airwayManaged = v),
                       ),
                       if (_airwayManaged)
-                        TextFormField(controller: _airwayMethodCtrl, decoration: const InputDecoration(labelText: 'Method')),
+                        TextFormField(controller: _airwayMethodCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.method)),
                       
                       const Divider(height: 32),
                       
-                      const Text('B - Breathing', style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text(AppLocalizations.of(context)!.bBreathing, style: const TextStyle(fontWeight: FontWeight.bold)),
                       Wrap(
                         children: _breathing.keys.map((k) => _buildCheckbox(k, _breathing[k]!, (v) => setState(() => _breathing[k] = v!))).toList(),
                       ),
                       Row(
                         children: [
-                          Expanded(child: TextFormField(controller: _respiratoryRateCtrl, decoration: const InputDecoration(labelText: 'Resp. Rate (/min)'))),
+                          Expanded(child: TextFormField(controller: _respiratoryRateCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.respRate))),
                           const SizedBox(width: 12),
-                          Expanded(child: TextFormField(controller: _spO2Ctrl, decoration: const InputDecoration(labelText: 'SpO2 (%)'))),
+                          Expanded(child: TextFormField(controller: _spO2Ctrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.spo2))),
                         ],
                       ),
                       SwitchListTile(
-                        title: const Text('Breathing Assisted?'),
+                        title: Text(AppLocalizations.of(context)!.breathingAssisted),
                         value: _breathingAssisted,
                         onChanged: (v) => setState(() => _breathingAssisted = v),
                       ),
                       if (_breathingAssisted)
-                        TextFormField(controller: _breathingMethodCtrl, decoration: const InputDecoration(labelText: 'Method')),
+                        TextFormField(controller: _breathingMethodCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.method)),
 
                       const Divider(height: 32),
                       
-                      const Text('C - Circulation', style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text(AppLocalizations.of(context)!.cCirculation, style: const TextStyle(fontWeight: FontWeight.bold)),
                       Wrap(
                         children: _circulation.keys.map((k) => _buildCheckbox(k, _circulation[k]!, (v) => setState(() => _circulation[k] = v!))).toList(),
                       ),
                       Row(
                         children: [
-                          Expanded(child: TextFormField(controller: _pulseCtrl, decoration: const InputDecoration(labelText: 'Pulse (/min)'))),
+                          Expanded(child: TextFormField(controller: _pulseCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.pulseMin))),
                           const SizedBox(width: 12),
-                          Expanded(child: TextFormField(controller: _bpCtrl, decoration: const InputDecoration(labelText: 'BP (mmHg)'))),
+                          Expanded(child: TextFormField(controller: _bpCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.bpMmHg))),
                         ],
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
-                        decoration: const InputDecoration(labelText: 'Capillary Refill'),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context)!.capillaryRefill),
                         value: _capillaryRefill,
                         items: ['< 2 sec', '> 2 sec'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
                         onChanged: (v) => setState(() => _capillaryRefill = v),
                       ),
                       SwitchListTile(
-                        title: const Text('Bleeding Controlled?'),
+                        title: Text(AppLocalizations.of(context)!.bleedingControlled),
                         value: _bleedingControlled,
                         onChanged: (v) => setState(() => _bleedingControlled = v),
                       ),
                       
                       const Divider(height: 32),
                       
-                      const Text('D - Disability', style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text(AppLocalizations.of(context)!.dDisability, style: const TextStyle(fontWeight: FontWeight.bold)),
                       Wrap(
                         children: _disability.keys.map((k) => _buildCheckbox(k, _disability[k]!, (v) => setState(() => _disability[k] = v!))).toList(),
                       ),
                       const SizedBox(height: 8),
-                      const Text('GCS Score:', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(AppLocalizations.of(context)!.gcsScore, style: const TextStyle(fontWeight: FontWeight.w600)),
                       Row(
                         children: [
-                          Expanded(child: TextFormField(controller: _gcsECtrl, decoration: const InputDecoration(labelText: 'E (1-4)'), keyboardType: TextInputType.number)),
+                          Expanded(child: TextFormField(controller: _gcsECtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.e14), keyboardType: TextInputType.number)),
                           const SizedBox(width: 8),
-                          Expanded(child: TextFormField(controller: _gcsVCtrl, decoration: const InputDecoration(labelText: 'V (1-5)'), keyboardType: TextInputType.number)),
+                          Expanded(child: TextFormField(controller: _gcsVCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.v15), keyboardType: TextInputType.number)),
                           const SizedBox(width: 8),
-                          Expanded(child: TextFormField(controller: _gcsMCtrl, decoration: const InputDecoration(labelText: 'M (1-6)'), keyboardType: TextInputType.number)),
+                          Expanded(child: TextFormField(controller: _gcsMCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.m16), keyboardType: TextInputType.number)),
                         ],
                       ),
                       
                       const Divider(height: 32),
                       
-                      const Text('E - Exposure', style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text(AppLocalizations.of(context)!.eExposure, style: const TextStyle(fontWeight: FontWeight.bold)),
                       Wrap(
                         children: _exposure.keys.map((k) => _buildCheckbox(k, _exposure[k]!, (v) => setState(() => _exposure[k] = v!))).toList(),
                       ),
-                      TextFormField(controller: _tempCtrl, decoration: const InputDecoration(labelText: 'Temperature (°C)')),
+                      TextFormField(controller: _tempCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.temperatureC)),
                     ],
                   ),
                 ),
@@ -447,11 +448,11 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                     children: [
                       // Mock timeline entries
                       if (_vitalsTimeline.isEmpty)
-                        const Text('No vital signs recorded yet.', style: TextStyle(color: Colors.grey)),
+                        Text(AppLocalizations.of(context)!.noVitalsRecorded, style: const TextStyle(color: Colors.grey)),
                       ..._vitalsTimeline.map((v) => ListTile(
                         leading: const Icon(Icons.favorite, color: Colors.red),
                         title: Text('Time: ${v['time']}'),
-                        subtitle: Text('Pulse: ${v['pulse']} | BP: ${v['bp']} | SpO2: ${v['spo2']}'),
+                        subtitle: Text(AppLocalizations.of(context)!.timePulseBpSpo2(v['time']?.toString() ?? '', v['pulse']?.toString() ?? '', v['bp']?.toString() ?? '', v['spo2']?.toString() ?? '')),
                       )),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
@@ -467,7 +468,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                           });
                         },
                         icon: const Icon(Icons.add),
-                        label: const Text('Log Current Vitals'),
+                        label: Text(AppLocalizations.of(context)!.logCurrentVitals),
                       ),
                     ],
                   ),
@@ -489,12 +490,12 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                         flex: 2,
                         child: Column(
                           children: [
-                            TextFormField(controller: _sampleSCtrl, decoration: const InputDecoration(labelText: 'S - Signs & Symptoms')),
-                            TextFormField(controller: _sampleACtrl, decoration: const InputDecoration(labelText: 'A - Allergies')),
-                            TextFormField(controller: _sampleMCtrl, decoration: const InputDecoration(labelText: 'M - Medications')),
-                            TextFormField(controller: _samplePCtrl, decoration: const InputDecoration(labelText: 'P - Past Medical History')),
-                            TextFormField(controller: _sampleLCtrl, decoration: const InputDecoration(labelText: 'L - Last Meal')),
-                            TextFormField(controller: _sampleECtrl, decoration: const InputDecoration(labelText: 'E - Events Leading to Illness/Injury')),
+                            TextFormField(controller: _sampleSCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.sSignsSymptoms)),
+                            TextFormField(controller: _sampleACtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.aAllergies)),
+                            TextFormField(controller: _sampleMCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.mMedications)),
+                            TextFormField(controller: _samplePCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.pPastMedicalHistory)),
+                            TextFormField(controller: _sampleLCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.lLastMeal)),
+                            TextFormField(controller: _sampleECtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.eEventsLeading)),
                           ],
                         ),
                       ),
@@ -504,7 +505,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Known Conditions', style: TextStyle(fontWeight: FontWeight.w600)),
+                            Text(AppLocalizations.of(context)!.knownConditions, style: const TextStyle(fontWeight: FontWeight.w600)),
                             const SizedBox(height: 8),
                             ..._knownConditions.keys.map((k) => _buildCheckbox(k, _knownConditions[k]!, (v) => setState(() => _knownConditions[k] = v!))),
                           ],
@@ -528,8 +529,8 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                     children: [
                       Icon(Icons.person_outline, size: 100, color: Colors.grey.shade400),
                       const SizedBox(height: 16),
-                      const Text('Interactive Body Injury Map Placeholder', style: TextStyle(color: Colors.grey)),
-                      const Text('(Tap to add markers for burns, fractures, swelling, etc.)', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      Text(AppLocalizations.of(context)!.interactiveBodyMapPlaceHolder, style: const TextStyle(color: Colors.grey)),
+                      Text(AppLocalizations.of(context)!.interactiveBodyMapHint, style: const TextStyle(fontSize: 12, color: Colors.grey)),
                     ],
                   ),
                 ),
@@ -553,9 +554,9 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('AIRWAY MANAGEMENT', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                Text(AppLocalizations.of(context)!.airwayManagement, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                 ..._treatmentAirway.keys.map((k) => _buildCheckbox(k, _treatmentAirway[k]!, (v) => setState(() => _treatmentAirway[k] = v!))),
-                                TextFormField(controller: _o2FlowCtrl, decoration: const InputDecoration(labelText: 'O2 Flow (L/min)')),
+                                TextFormField(controller: _o2FlowCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.o2Flow)),
                               ],
                             ),
                           ),
@@ -563,7 +564,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('CARDIOVASCULAR', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                Text(AppLocalizations.of(context)!.cardiovascular, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                 ..._treatmentCardio.keys.map((k) => _buildCheckbox(k, _treatmentCardio[k]!, (v) => setState(() => _treatmentCardio[k] = v!))),
                               ],
                             ),
@@ -572,7 +573,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('IMMOBILIZATION', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                Text(AppLocalizations.of(context)!.immobilization, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                 ..._treatmentImmobi.keys.map((k) => _buildCheckbox(k, _treatmentImmobi[k]!, (v) => setState(() => _treatmentImmobi[k] = v!))),
                               ],
                             ),
@@ -580,16 +581,16 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Text('MEDICATION GIVEN', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                      Text(AppLocalizations.of(context)!.medicationGiven, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                       Row(
                         children: [
-                          Expanded(flex: 2, child: TextFormField(controller: _medicationCtrl, decoration: const InputDecoration(labelText: 'Medication'))),
+                          Expanded(flex: 2, child: TextFormField(controller: _medicationCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.medication))),
                           const SizedBox(width: 8),
-                          Expanded(child: TextFormField(controller: _medDoseCtrl, decoration: const InputDecoration(labelText: 'Dose'))),
+                          Expanded(child: TextFormField(controller: _medDoseCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.dose))),
                           const SizedBox(width: 8),
-                          Expanded(child: TextFormField(controller: _medRouteCtrl, decoration: const InputDecoration(labelText: 'Route'))),
+                          Expanded(child: TextFormField(controller: _medRouteCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.route))),
                           const SizedBox(width: 8),
-                          Expanded(child: TextFormField(controller: _medTimeCtrl, decoration: const InputDecoration(labelText: 'Time'))),
+                          Expanded(child: TextFormField(controller: _medTimeCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.time))),
                         ],
                       ),
                     ],
@@ -616,14 +617,14 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                             child: Column(
                               children: [
                                 DropdownButtonFormField<String>(
-                                  decoration: const InputDecoration(labelText: 'Transport Type'),
+                                  decoration: InputDecoration(labelText: AppLocalizations.of(context)!.transportType),
                                   value: _transportType,
                                   items: ['ALS', 'BLS'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
                                   onChanged: (v) => setState(() => _transportType = v),
                                 ),
-                                TextFormField(controller: _departureTimeCtrl, decoration: const InputDecoration(labelText: 'Departure Time')),
-                                TextFormField(controller: _arrivalTimeCtrl, decoration: const InputDecoration(labelText: 'Arrival Time (Ext.)')),
-                                TextFormField(controller: _distanceCoveredCtrl, decoration: const InputDecoration(labelText: 'Distance Covered (km)')),
+                                TextFormField(controller: _departureTimeCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.departureTime)),
+                                TextFormField(controller: _arrivalTimeCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.arrivalTimeExt)),
+                                TextFormField(controller: _distanceCoveredCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.distanceCoveredKm)),
                               ],
                             ),
                           ),
@@ -645,17 +646,17 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                             padding: const EdgeInsets.all(16),
                             child: Column(
                               children: [
-                                TextFormField(controller: _hospitalNameCtrl, decoration: const InputDecoration(labelText: 'Hospital Name')),
-                                TextFormField(controller: _doctorNameCtrl, decoration: const InputDecoration(labelText: 'Doctor / Nurse Name')),
-                                TextFormField(controller: _handoverTimeCtrl, decoration: const InputDecoration(labelText: 'Handover Time')),
+                                TextFormField(controller: _hospitalNameCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.hospital)),
+                                TextFormField(controller: _doctorNameCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.doctorNurseName)),
+                                TextFormField(controller: _handoverTimeCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.handoverTime)),
                                 const SizedBox(height: 12),
                                 DropdownButtonFormField<String>(
-                                  decoration: const InputDecoration(labelText: 'Condition on Arrival'),
+                                  decoration: InputDecoration(labelText: AppLocalizations.of(context)!.conditionOnArrival),
                                   value: _patientConditionArrival,
                                   items: ['Stable', 'Critical', 'Deceased'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
                                   onChanged: (v) => setState(() => _patientConditionArrival = v),
                                 ),
-                                TextFormField(controller: _handoverNotesCtrl, decoration: const InputDecoration(labelText: 'Handover Notes'), maxLines: 2),
+                                TextFormField(controller: _handoverNotesCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context)!.handoverNotes), maxLines: 2),
                               ],
                             ),
                           ),
@@ -676,7 +677,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
-                child: const Text('SUBMIT PATIENT CARE REPORT'),
+                child: Text(AppLocalizations.of(context)!.submitPcr),
               ),
               const SizedBox(height: 32),
             ],
@@ -767,7 +768,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
       if (mounted) {
         Navigator.pop(context); // pop dialog
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Report submitted successfully!')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.reportSubmitted)),
         );
         Navigator.pushReplacement(
           context,
@@ -783,7 +784,7 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
       if (mounted) {
         Navigator.pop(context); // pop dialog
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error saving report: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context)!.errorSavingReport(e.toString())), backgroundColor: Colors.red),
         );
       }
     }

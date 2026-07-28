@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import '../../l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import '../models/hospital.dart';
@@ -116,7 +117,7 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Select Destination'),
+        title: Text(AppLocalizations.of(context)!.selectDestination),
       ),
       body: Stack(
         children: [
@@ -194,7 +195,7 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
                           onPressed: _loading ? null : _confirmAndGo,
                           child: _loading
                               ? const CircularProgressIndicator(color: Colors.white)
-                              : const Text('Start Trip'),
+                              : Text(AppLocalizations.of(context)!.startTrip),
                         ),
                       ),
                     ],
