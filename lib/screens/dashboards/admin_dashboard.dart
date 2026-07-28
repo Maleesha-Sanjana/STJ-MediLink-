@@ -1936,6 +1936,17 @@ class _HospitalCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton.icon(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => _HospitalDialog(hospital: hospital),
+                  );
+                },
+                icon: const Icon(Icons.edit_outlined, size: 16),
+                label: Text('Edit'),
+                style: TextButton.styleFrom(foregroundColor: Colors.blue),
+              ),
+              TextButton.icon(
                 onPressed: () => _confirmDelete(context),
                 icon: const Icon(Icons.delete_outline_rounded, size: 16),
                 label: Text('Delete'),
@@ -1981,7 +1992,8 @@ class _HospitalCard extends StatelessWidget {
 }
 
 class _HospitalDialog extends StatefulWidget {
-  const _HospitalDialog();
+  final Hospital? hospital;
+  const _HospitalDialog({super.key, this.hospital});
   @override
   State<_HospitalDialog> createState() => _HospitalDialogState();
 }
@@ -1992,6 +2004,27 @@ class _HospitalDialogState extends State<_HospitalDialog> {
   Position? _position;
   final List<String> _availableFeatures = ['X-Ray', 'ICU', 'Trauma Center', 'Cardiology', 'Neurology', 'Burn Unit', 'Maternity'];
   List<String> _selectedFeatures = [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.hospital != null) {
+      _nameCtrl.text = widget.hospital!.name;
+      _position = Position(
+        longitude: widget.hospital!.longitude,
+        latitude: widget.hospital!.latitude,
+        timestamp: DateTime.now(),
+        accuracy: 0,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      );
+      _selectedFeatures = List.from(widget.hospital!.features);
+    }
+  }
 
   @override
   void dispose() {
@@ -2054,15 +2087,27 @@ class _HospitalDialogState extends State<_HospitalDialog> {
 
     setState(() => _loading = true);
     try {
-      await HospitalService().createHospital(
-        Hospital(
-          id: '',
-          name: _nameCtrl.text.trim(),
-          latitude: _position!.latitude,
-          longitude: _position!.longitude,
-          features: _selectedFeatures,
-        ),
-      );
+      if (widget.hospital != null) {
+        await HospitalService().updateHospital(
+          widget.hospital!.id,
+          {
+            'name': _nameCtrl.text.trim(),
+            'latitude': _position!.latitude,
+            'longitude': _position!.longitude,
+            'features': _selectedFeatures,
+          },
+        );
+      } else {
+        await HospitalService().createHospital(
+          Hospital(
+            id: '',
+            name: _nameCtrl.text.trim(),
+            latitude: _position!.latitude,
+            longitude: _position!.longitude,
+            features: _selectedFeatures,
+          ),
+        );
+      }
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2091,7 +2136,7 @@ class _HospitalDialogState extends State<_HospitalDialog> {
           const Icon(Icons.add_location_alt_rounded, color: Colors.blue, size: 22),
           SizedBox(width: 8),
           Text(
-            AppLocalizations.of(context)!.registerHospital,
+            widget.hospital != null ? 'Edit Hospital' : AppLocalizations.of(context)!.registerHospital,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ],
