@@ -1990,6 +1990,8 @@ class _HospitalDialogState extends State<_HospitalDialog> {
   final _nameCtrl = TextEditingController();
   bool _loading = false;
   Position? _position;
+  final List<String> _availableFeatures = ['X-Ray', 'ICU', 'Trauma Center', 'Cardiology', 'Neurology', 'Burn Unit', 'Maternity'];
+  List<String> _selectedFeatures = [];
 
   @override
   void dispose() {
@@ -2058,6 +2060,7 @@ class _HospitalDialogState extends State<_HospitalDialog> {
           name: _nameCtrl.text.trim(),
           latitude: _position!.latitude,
           longitude: _position!.longitude,
+          features: _selectedFeatures,
         ),
       );
       if (mounted) {
@@ -2104,6 +2107,37 @@ class _HospitalDialogState extends State<_HospitalDialog> {
               prefixIcon: const Icon(Icons.local_hospital_rounded, color: Color(0xFF9FA8DA), size: 20),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
             ),
+          ),
+          
+          const SizedBox(height: 16),
+          const Text('Hospital Features', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _availableFeatures.map((f) {
+              final isSel = _selectedFeatures.contains(f);
+              return InkWell(
+                onTap: () {
+                  setState(() {
+                    if (isSel) {
+                      _selectedFeatures.remove(f);
+                    } else {
+                      _selectedFeatures.add(f);
+                    }
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: isSel ? Colors.blue.withValues(alpha: 0.1) : Colors.transparent,
+                    border: Border.all(color: isSel ? Colors.blue : Colors.grey.shade300),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(f, style: TextStyle(fontSize: 12, color: isSel ? Colors.blue : Colors.grey.shade700)),
+                ),
+              );
+            }).toList(),
           ),
           const SizedBox(height: 16),
           if (_position != null) ...[

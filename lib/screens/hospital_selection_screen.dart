@@ -32,6 +32,8 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
   double? _distanceKm;
   double? _fare;
   bool _loading = false;
+  Hospital? _recommendedHospital;
+
 
   @override
   void initState() {
@@ -41,8 +43,68 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
 
   Future<void> _fetchData() async {
     try {
-      final h = await HospitalService().getHospitals();
-      setState(() => _hospitals = h);
+      final hList = await HospitalService().getHospitals();
+      
+      // Fetch PCR data
+      Map<String, dynamic> pcrData = {};
+      try {
+        final reqDoc = await FirebaseFirestore.instance.collection('emergency_requests').doc(widget.requestId).get();
+        if (reqDoc.exists) {
+          final data = reqDoc.data();
+          if (data != null && data['patientCareReport'] != null) {
+            pcrData = data['patientCareReport'] as Map<String, dynamic>;
+          }
+        }
+      } catch (e) {
+        debugPrint('Error fetching PCR: $e');
+      }
+      
+      // Analyze PCR to determine required features
+      final String type = (pcrData['emergencyType'] ?? '').toString().toLowerCase();
+      final String complaint = (pcrData['chiefComplaint'] ?? '').toString().toLowerCase();
+      final String symptoms = (pcrData['symptoms'] ?? '').toString().toLowerCase();
+      
+      List<String> desiredFeatures = [];
+      if (type.contains('trauma') || complaint.contains('accident') || symptoms.contains('fracture') || symptoms.contains('broken')) {
+        desiredFeatures.addAll(['Trauma Center', 'X-Ray']);
+      }
+      if (type.contains('cardiac') || complaint.contains('chest pain') || symptoms.contains('heart')) {
+        desiredFeatures.addAll(['Cardiology', 'ICU']);
+      }
+      if (type.contains('burn')) {
+        desiredFeatures.addAll(['Burn Unit', 'ICU']);
+      }
+      if (type.contains('stroke') || symptoms.contains('paralysis') || symptoms.contains('numbness')) {
+        desiredFeatures.addAll(['Neurology', 'ICU']);
+      }
+      if (type.contains('maternity') || complaint.contains('pregnancy') || symptoms.contains('labor')) {
+        desiredFeatures.addAll(['Maternity']);
+      }
+      
+      Hospital? topHospital;
+      int topScore = -1;
+      
+      for (var h in hList) {
+        int score = 0;
+        for (var f in h.features) {
+          if (desiredFeatures.contains(f)) {
+            score++;
+          }
+        }
+        if (score > topScore && score > 0) {
+          topScore = score;
+          topHospital = h;
+        }
+      }
+      
+      setState(() {
+        _hospitals = hList;
+        if (topHospital != null) {
+          _recommendedHospital = topHospital;
+          _hospitals.remove(topHospital);
+          _hospitals.insert(0, topHospital); // move to front
+        }
+      });
       
       final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
       setState(() {
@@ -50,6 +112,10 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
         _locationLoaded = true;
       });
       _mapController.move(_currentLocation, 13.0);
+      
+      if (topHospital != null) {
+        _selectHospital(topHospital); // auto select recommended
+      }
     } catch (e) {
       debugPrint('Error: $e');
     }
@@ -149,8 +215,8 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
                       onTap: () => _selectHospital(h),
                       child: Icon(
                         Icons.local_hospital_rounded,
-                        color: _selectedHospital?.id == h.id ? Colors.orange : Colors.red,
-                        size: _selectedHospital?.id == h.id ? 40 : 30,
+                        color: _selectedHospital?.id == h.id ? Colors.orange : (_recommendedHospital?.id == h.id ? Colors.green : Colors.red),
+                        size: _selectedHospital?.id == h.id ? 40 : (_recommendedHospital?.id == h.id ? 38 : 30),
                       ),
                     ),
                   )),
@@ -172,11 +238,49 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      
+                      if (_recommendedHospital?.id == _selectedHospital!.id)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.green.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.green.withValues(alpha: 0.5)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              Icon(Icons.star_rounded, color: Colors.green, size: 16),
+                              SizedBox(width: 4),
+                              Text('Recommended Match', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 12)),
+                            ],
+                          ),
+                        ),
                       Text(
                         _selectedHospital!.name,
+
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                       ),
+                      
+                      if (_selectedHospital!.features.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          alignment: WrapAlignment.center,
+                          children: _selectedHospital!.features.map((f) => Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.blue.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
+                            ),
+                            child: Text(f, style: TextStyle(fontSize: 10, color: Colors.blue.shade700)),
+                          )).toList(),
+                        ),
+                      ],
                       const SizedBox(height: 8),
                       Text('Distance: ${_distanceKm!.toStringAsFixed(1)} km'),
                       Text(
