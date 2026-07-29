@@ -6,6 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'dart:async';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/auth_service.dart';
 import '../../theme/theme_toggle_button.dart';
 import '../../theme/language_toggle_button.dart';
@@ -110,6 +111,18 @@ class _EmtDashboardState extends State<EmtDashboard> {
           'emtName': emtName,
           'emtPhone': emtPhone,
         });
+        
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('active_request_id', docId);
+    
+    // We also need the ambulance type if it's there
+    try {
+      final reqDoc = await FirebaseFirestore.instance.collection('emergency_requests').doc(docId).get();
+      if (reqDoc.exists) {
+        await prefs.setString('active_request_type', reqDoc.data()?['ambulanceType'] ?? 'Basic');
+      }
+    } catch (_) {}
+
     setState(() => _selectedRequestId = null);
     _startPublishingLocation(docId);
   }

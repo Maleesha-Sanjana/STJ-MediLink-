@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/pdf_service.dart';
 
 class CollectPaymentScreen extends StatefulWidget {
@@ -71,6 +72,10 @@ class _CollectPaymentScreenState extends State<CollectPaymentScreen> {
 
       final pdfData = await PdfService.generateHandoverReport(updatedData, docName);
       
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('active_request_id');
+      await prefs.remove('active_request_type');
+
       if (mounted) {
         // Pop the screen back to dashboard
         Navigator.pop(context);
