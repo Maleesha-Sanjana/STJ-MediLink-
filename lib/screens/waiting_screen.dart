@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'emt_tracking_screen.dart';
 
 /// Shown after a patient submits an emergency request.
@@ -24,6 +25,7 @@ class _WaitingScreenState extends State<WaitingScreen>
   late AnimationController _pulseCtrl;
   late AnimationController _rotateCtrl;
   late Animation<double> _pulse;
+  bool _hasShownAccepted = false;
 
   @override
   void initState() {
@@ -153,7 +155,8 @@ class _WaitingScreenState extends State<WaitingScreen>
           final status = data['status'] as String? ?? 'pending';
 
           // Auto-navigate when accepted
-          if (status == 'accepted') {
+          if (status == 'accepted' && !_hasShownAccepted) {
+            _hasShownAccepted = true;
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _showAcceptedAndPop(context);
             });
@@ -438,9 +441,15 @@ class _WaitingScreenState extends State<WaitingScreen>
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.of(context).pop(); // close dialog
-                // Replace waiting screen with live tracking screen
+                
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setString('active_request_id', widget.requestId);
+                await prefs.setString('active_request_type', widget.ambulanceType);
+                
+                if (context.mounted) {
+                  // Replace waiting screen with live tracking screen
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
                     builder: (_) => EmtTrackingScreen(
@@ -449,6 +458,7 @@ class _WaitingScreenState extends State<WaitingScreen>
                     ),
                   ),
                 );
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,

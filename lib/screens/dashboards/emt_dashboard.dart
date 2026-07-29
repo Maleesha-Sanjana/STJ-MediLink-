@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -12,6 +13,7 @@ import '../../l10n/app_localizations.dart';
 import '../login_screen.dart';
 import '../chat_screen.dart';
 import '../patient_care_report_screen.dart';
+import '../collect_payment_screen.dart';
 
 class EmtDashboard extends StatefulWidget {
   const EmtDashboard({super.key});
@@ -175,6 +177,63 @@ class _EmtDashboardState extends State<EmtDashboard> {
     }
   }
 
+  Future<void> _showHandoverDialog(BuildContext context, String docId, Map<String, dynamic> data) async {
+    final docCtrl = TextEditingController();
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Arrived to Hospital'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Enter the name of the receiving doctor or nurse:'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: docCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Doctor/Nurse Name',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () async {
+              if (docCtrl.text.trim().isEmpty) return;
+              Navigator.pop(ctx);
+              
+              final timestamp = DateTime.now();
+              await FirebaseFirestore.instance.collection('emergency_requests').doc(docId).update({
+                'handoverDoctor': docCtrl.text.trim(),
+                'handoverTime': timestamp,
+              });
+              
+              final updatedData = Map<String, dynamic>.from(data)
+                ..['handoverDoctor'] = docCtrl.text.trim()
+                ..['handoverTime'] = timestamp;
+
+              if (mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CollectPaymentScreen(
+                      requestId: docId,
+                      initialData: updatedData,
+                    ),
+                  ),
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+            child: const Text('Proceed to Payment'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -229,25 +288,27 @@ class _EmtDashboardState extends State<EmtDashboard> {
         elevation: 0,
         backgroundColor: Colors.transparent,
       ),
-      body: Column(
-        children: [
-          // ── Accepted request chat bar (if EMT has an active job) ──
-          StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance
-                .collection('emergency_requests')
-                .where('status', isEqualTo: 'accepted')
-                .where(
-                  'emtUid',
-                  isEqualTo: FirebaseAuth.instance.currentUser?.uid,
-                )
-                .limit(1)
-                .snapshots(),
-            builder: (context, snap) {
-              final docs = snap.data?.docs ?? [];
-              if (docs.isEmpty) return const SizedBox.shrink();
-              final doc = docs.first;
-              final data = doc.data() as Map<String, dynamic>;
-              return Container(
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('emergency_requests')
+            .where('status', whereIn: ['accepted', 'transporting'])
+            .where(
+              'emtUid',
+              isEqualTo: FirebaseAuth.instance.currentUser?.uid,
+            )
+            .limit(1)
+            .snapshots(),
+        builder: (context, activeSnap) {
+          final activeDocs = activeSnap.data?.docs ?? [];
+          final bool hasActiveRequest = activeDocs.isNotEmpty;
+          final doc = hasActiveRequest ? activeDocs.first : null;
+          final data = hasActiveRequest ? doc!.data() as Map<String, dynamic> : null;
+
+          return Column(
+            children: [
+              // ── Accepted request chat bar (if EMT has an active job) ──
+              if (hasActiveRequest && doc != null && data != null)
+                Container(
                 margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -270,7 +331,7 @@ class _EmtDashboardState extends State<EmtDashboard> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Active Case: ${data['caseId'] ?? 'N/A'}\nPatient: ${data['patientName'] ?? 'Patient'}',
+                        'Active Case: ${data['caseId'] ?? 'N/A'}\n${data['status'] == 'transporting' ? 'To Hospital' : 'Patient: ${data['patientName'] ?? 'Patient'}'}',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -280,6 +341,24 @@ class _EmtDashboardState extends State<EmtDashboard> {
                         ),
                       ),
                     ),
+                    // Map button
+                    _ActionChip(
+                      icon: Icons.directions_rounded,
+                      label: 'Map',
+                      color: Colors.blue,
+                      onTap: () async {
+                        final isTransporting = data['status'] == 'transporting';
+                        final lat = isTransporting ? (data['destinationLat'] as num?)?.toDouble() : (data['latitude'] as num?)?.toDouble();
+                        final lng = isTransporting ? (data['destinationLng'] as num?)?.toDouble() : (data['longitude'] as num?)?.toDouble();
+                        if (lat != null && lng != null) {
+                          final url = 'https://www.google.com/maps/dir/?api=1&destination=$lat,$lng';
+                          if (await canLaunchUrl(Uri.parse(url))) {
+                            await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                          }
+                        }
+                      },
+                    ),
+                    const SizedBox(width: 8),
                     // Chat button
                     _ActionChip(
                       icon: Icons.chat_bubble_outline_rounded,
@@ -297,19 +376,19 @@ class _EmtDashboardState extends State<EmtDashboard> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    // Arrived button
+                    // Arrived/Handover button
                     _ActionChip(
-                      icon: Icons.location_on,
-                      label: 'Arrived',
-                      color: Colors.orange.shade700,
-                      onTap: () => _markArrived(doc.id, data),
+                      icon: data['status'] == 'transporting' ? Icons.local_hospital_rounded : Icons.location_on,
+                      label: data['status'] == 'transporting' ? 'Arrived to Hosp' : 'Arrived',
+                      color: data['status'] == 'transporting' ? Colors.green : Colors.orange.shade700,
+                      onTap: () => data['status'] == 'transporting' 
+                          ? _showHandoverDialog(context, doc.id, data)
+                          : _markArrived(doc.id, data),
                     ),
                   ],
                 ),
-              );
-            },
-          ),
-          // ── Main map body ──────────────────────────────────────────
+              ),
+              // ── Main map body ──────────────────────────────────────────
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: FirebaseFirestore.instance
@@ -338,7 +417,7 @@ class _EmtDashboardState extends State<EmtDashboard> {
                 }
 
                 // Sort client-side by createdAt descending (avoids composite index)
-                final docs = [...(snapshot.data?.docs ?? [])];
+                final docs = hasActiveRequest ? <DocumentSnapshot>[] : [...(snapshot.data?.docs ?? [])];
                 docs.sort((a, b) {
                   final aTs = (a.data() as Map)['createdAt'] as Timestamp?;
                   final bTs = (b.data() as Map)['createdAt'] as Timestamp?;
@@ -397,7 +476,7 @@ class _EmtDashboardState extends State<EmtDashboard> {
                     ),
 
                     // ── No requests overlay ─────────────────────────
-                    if (docs.isEmpty)
+                    if (docs.isEmpty && !hasActiveRequest)
                       Center(
                         child: Container(
                           margin: const EdgeInsets.symmetric(horizontal: 32),
@@ -590,7 +669,9 @@ class _EmtDashboardState extends State<EmtDashboard> {
             ),
           ), // closes Expanded (main map body)
         ],
-      ), // closes Column (body)
+      ); // closes Column (body)
+        },
+      ), // closes StreamBuilder
     );
   }
 }
