@@ -6,6 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'waiting_screen.dart';
 
@@ -508,6 +509,11 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
             'rejectedBy': [],
             'createdAt': FieldValue.serverTimestamp(),
           });
+      
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('active_request_id', doc.id);
+      await prefs.setString('active_request_type', v.name);
+
       if (context.mounted) {
         Navigator.push(
           context,

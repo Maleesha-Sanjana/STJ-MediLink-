@@ -610,7 +610,7 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                           ],
                         ),
 
-                        if (isPatient && !isTransporting && data['destinationLat'] == null)
+                        if (isPatient && !isTransporting && data['destinationLat'] == null && data['patientCareReport'] != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 16),
                             child: SizedBox(
@@ -1082,6 +1082,22 @@ class _ArrivedPatientView extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     child: const Text('View Patient Care Report', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Navigator.popUntil(context, (route) => route.isFirst);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: isDark ? Colors.white : Colors.black,
+                      side: BorderSide(color: isDark ? Colors.white24 : Colors.grey.shade300),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: const Text('Back to Dashboard', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],
