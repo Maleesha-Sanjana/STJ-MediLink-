@@ -761,7 +761,6 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
           .collection('emergency_requests')
           .doc(widget.requestId)
           .update({
-            'status': 'completed',
             'patientCareReport': reportData,
           });
 
@@ -770,15 +769,60 @@ class _PatientCareReportScreenState extends State<PatientCareReportScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context)!.reportSubmitted)),
         );
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => HospitalSelectionScreen(
-              requestId: widget.requestId,
-              ambulanceType: widget.initialData['ambulanceType'] ?? 'Basic',
+        final reqDoc = await FirebaseFirestore.instance.collection('emergency_requests').doc(widget.requestId).get();
+        final destLat = reqDoc.data()?['destinationLat'];
+        final destHosp = reqDoc.data()?['destinationHospital'];
+        
+        if (destLat != null) {
+          if (mounted) {
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (ctx) => AlertDialog(
+                title: const Text('Destination Selected'),
+                content: Text('The patient has requested to go to $destHosp. Do you want to start the trip to this hospital?'),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => HospitalSelectionScreen(
+                            requestId: widget.requestId,
+                            ambulanceType: widget.initialData['ambulanceType'] ?? 'Basic',
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text('No, select different'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      await FirebaseFirestore.instance.collection('emergency_requests').doc(widget.requestId).update({'status': 'transporting'});
+                      if (mounted) {
+                        Navigator.pop(context);
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+                    child: const Text('Yes, start trip'),
+                  ),
+                ],
+              ),
+            );
+          }
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => HospitalSelectionScreen(
+                requestId: widget.requestId,
+                ambulanceType: widget.initialData['ambulanceType'] ?? 'Basic',
+              ),
             ),
-          ),
-        );
+          );
+        }
       }
     } catch (e) {
       if (mounted) {

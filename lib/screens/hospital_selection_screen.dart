@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../../l10n/app_localizations.dart';
@@ -33,6 +34,7 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
   double? _fare;
   bool _loading = false;
   Hospital? _recommendedHospital;
+  bool _isPatient = false;
 
 
   @override
@@ -51,12 +53,15 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
         final reqDoc = await FirebaseFirestore.instance.collection('emergency_requests').doc(widget.requestId).get();
         if (reqDoc.exists) {
           final data = reqDoc.data();
-          if (data != null && data['patientCareReport'] != null) {
-            pcrData = data['patientCareReport'] as Map<String, dynamic>;
+          if (data != null) {
+            _isPatient = data['uid'] == FirebaseAuth.instance.currentUser?.uid;
+            if (data['patientCareReport'] != null) {
+              pcrData = data['patientCareReport'] as Map<String, dynamic>;
+            }
           }
         }
       } catch (e) {
-        debugPrint('Error fetching PCR: $e');
+        debugPrint('Error fetching req: $e');
       }
       
       // Analyze PCR to determine required features
@@ -159,13 +164,18 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
       final fmt = NumberFormat('#,##0');
       final fareStr = 'LKR ${fmt.format(_fare!)}';
       
-      await FirebaseFirestore.instance.collection('emergency_requests').doc(widget.requestId).update({
-        'status': 'transporting',
+      final updateData = <String, dynamic>{
         'destinationHospital': _selectedHospital!.name,
         'destinationLat': _selectedHospital!.latitude,
         'destinationLng': _selectedHospital!.longitude,
         'hospitalTripPrice': fareStr,
-      });
+      };
+      
+      if (!_isPatient) {
+        updateData['status'] = 'transporting';
+      }
+      
+      await FirebaseFirestore.instance.collection('emergency_requests').doc(widget.requestId).update(updateData);
       
       if (mounted) {
         Navigator.pop(context); // Go back to EMT Dashboard
@@ -223,6 +233,35 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
                 ],
               ),
             ],
+          ),
+          
+          // Zoom Controls
+          Positioned(
+            right: 16,
+            top: 16,
+            child: Column(
+              children: [
+                FloatingActionButton.small(
+                  heroTag: 'hospital_zoom_in',
+                  backgroundColor: Colors.white,
+                  onPressed: () {
+                    final currentZoom = _mapController.camera.zoom;
+                    _mapController.move(_mapController.camera.center, currentZoom + 1);
+                  },
+                  child: const Icon(Icons.add, color: Colors.black87),
+                ),
+                const SizedBox(height: 8),
+                FloatingActionButton.small(
+                  heroTag: 'hospital_zoom_out',
+                  backgroundColor: Colors.white,
+                  onPressed: () {
+                    final currentZoom = _mapController.camera.zoom;
+                    _mapController.move(_mapController.camera.center, currentZoom - 1);
+                  },
+                  child: const Icon(Icons.remove, color: Colors.black87),
+                ),
+              ],
+            ),
           ),
           
           if (_selectedHospital != null)
@@ -299,7 +338,7 @@ class _HospitalSelectionScreenState extends State<HospitalSelectionScreen> {
                           onPressed: _loading ? null : _confirmAndGo,
                           child: _loading
                               ? const CircularProgressIndicator(color: Colors.white)
-                              : Text(AppLocalizations.of(context)!.startTrip),
+                              : Text(_isPatient ? 'Confirm Destination' : AppLocalizations.of(context)!.startTrip),
                         ),
                       ),
                     ],

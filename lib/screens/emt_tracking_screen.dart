@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'chat_screen.dart';
 import 'voice_call_screen.dart';
+import 'hospital_selection_screen.dart';
 import '../services/agora_service.dart';
 import '../services/routing_service.dart';
 import '../services/pdf_service.dart';
 import 'package:printing/printing.dart';
+import 'package:pdf/pdf.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:typed_data';
 import '../l10n/app_localizations.dart';
 
 /// Shown to the patient after EMT accepts.
@@ -97,7 +102,7 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Handover Patient'),
+        title: const Text('Arrived to Hospital'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -261,7 +266,14 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                     Text(AppLocalizations.of(context)!.tripCancelled, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
                     const SizedBox(height: 24),
                     ElevatedButton(
-                      onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                      onPressed: () async {
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.remove('active_request_id');
+                        await prefs.remove('active_request_type');
+                        if (context.mounted) {
+                          Navigator.of(context).popUntil((r) => r.isFirst);
+                        }
+                      },
                       child: const Text('Back to Dashboard'),
                     )
                   ],
@@ -271,8 +283,15 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
           }
 
           final isPatient = data['uid'] == FirebaseAuth.instance.currentUser?.uid;
+          final isArrived = status == 'arrived';
 
-          if (isPatient && (status == 'arrived' || status == 'completed')) {
+          if (isPatient && status == 'completed') {
+            if (status == 'completed') {
+              SharedPreferences.getInstance().then((prefs) {
+                prefs.remove('active_request_id');
+                prefs.remove('active_request_type');
+              });
+            }
             return Scaffold(
               backgroundColor: isDark ? const Color(0xFF0D0D0D) : const Color(0xFFF5F6FA),
               body: _ArrivedPatientView(data: data),
@@ -480,7 +499,11 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    isTransporting ? 'En Route to ${data['destinationHospital'] ?? 'Hospital'}' : AppLocalizations.of(context)!.emtAcceptedEnRoute,
+                                    isTransporting 
+                                        ? 'En Route to ${data['destinationHospital'] ?? 'Hospital'}' 
+                                        : isArrived 
+                                            ? 'EMT is assessing the patient' 
+                                            : AppLocalizations.of(context)!.emtAcceptedEnRoute,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 14,
@@ -492,7 +515,7 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                                   const SizedBox(height: 2),
                                   Text(
                                     isTransporting && data['hospitalTripPrice'] != null
-                                        ? AppLocalizations.of(context)!.hospitalTripFare(data['hospitalTripPrice'].toString())
+                                        ? "${AppLocalizations.of(context)!.hospitalTripFare(data['hospitalTripPrice'].toString())}${hasEmt && destPos != null ? '  •  ${_distanceLabel(emtPos!, destPos)}' : ''}"
                                         : hasEmt
                                             ? AppLocalizations.of(context)!.liveLocationUpdating
                                             : AppLocalizations.of(context)!.waitingForEmtLocation,
@@ -587,83 +610,96 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                           ],
                         ),
 
+                        if (isPatient && !isTransporting && data['destinationLat'] == null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                icon: const Icon(Icons.local_hospital_rounded),
+                                label: const Text('Select Destination Hospital', style: TextStyle(fontWeight: FontWeight.w700)),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.orange.shade700,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => HospitalSelectionScreen(
+                                        requestId: widget.requestId,
+                                        ambulanceType: widget.ambulanceType,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
                         const SizedBox(height: 12),
 
                         // Done / Cancel button
                         SizedBox(
                           width: double.infinity,
-                          height: 50,
                           child: Builder(
                             builder: (context) {
                               if (isPatient && status == 'accepted') {
-                                return ElevatedButton(
-                                  onPressed: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) => AlertDialog(
-                                        title: Text(AppLocalizations.of(context)!.cancelTrip),
-                                        content: Text(AppLocalizations.of(context)!.cancelTripConfirm),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () => Navigator.pop(context),
-                                            child: Text(AppLocalizations.of(context)!.noKeep),
-                                          ),
-                                          TextButton(
-                                            onPressed: () async {
-                                              Navigator.pop(context); // close dialog
-                                              await FirebaseFirestore.instance.collection('emergency_requests').doc(widget.requestId).update({'status': 'cancelled'});
-                                            },
-                                            style: TextButton.styleFrom(foregroundColor: Colors.red),
-                                            child: Text(AppLocalizations.of(context)!.yesCancel),
-                                          ),
-                                        ],
-                                      )
-                                    );
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.red.shade50,
-                                    foregroundColor: Colors.red,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  ),
-                                  child: Text(
-                                    AppLocalizations.of(context)!.cancelTrip,
-                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                return SizedBox(
+                                  height: 50,
+                                  child: ElevatedButton(
+                                    onPressed: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: Text(AppLocalizations.of(context)!.cancelTrip),
+                                          content: Text(AppLocalizations.of(context)!.cancelTripConfirm),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(context),
+                                              child: Text(AppLocalizations.of(context)!.noKeep),
+                                            ),
+                                            TextButton(
+                                              onPressed: () async {
+                                                Navigator.pop(context); // close dialog
+                                                await FirebaseFirestore.instance.collection('emergency_requests').doc(widget.requestId).update({'status': 'cancelled'});
+                                              },
+                                              style: TextButton.styleFrom(foregroundColor: Colors.red),
+                                              child: Text(AppLocalizations.of(context)!.yesCancel),
+                                            ),
+                                          ],
+                                        )
+                                      );
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red.shade50,
+                                      foregroundColor: Colors.red,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    ),
+                                    child: Text(
+                                      AppLocalizations.of(context)!.cancelTrip,
+                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                    ),
                                   ),
                                 );
                               }
                               if (!isPatient && status == 'transporting') {
-                                return ElevatedButton(
-                                  onPressed: () => _showHandoverDialog(context, data),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.green,
-                                    foregroundColor: Colors.white,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  ),
-                                  child: const Text('Handover Patient', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                                );
-                              }
-                              if (!isPatient && status == 'completed') {
-                                return Row(
+                                return Column(
                                   children: [
-                                    Expanded(
-                                      child: OutlinedButton(
-                                        onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
-                                        style: OutlinedButton.styleFrom(
-                                          foregroundColor: Colors.grey.shade600,
-                                          side: BorderSide(color: Colors.grey.shade300),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                        ),
-                                        child: const Text('Dashboard', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: ElevatedButton(
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: 50,
+                                      child: ElevatedButton.icon(
+                                        icon: const Icon(Icons.directions_rounded),
                                         onPressed: () async {
-                                          final pdfData = await PdfService.generateHandoverReport(data, data['handoverDoctor'] ?? 'N/A');
-                                          await Printing.layoutPdf(onLayout: (format) async => pdfData);
+                                          if (destPos != null) {
+                                            final url = 'https://www.google.com/maps/dir/?api=1&destination=${destPos.latitude},${destPos.longitude}';
+                                            if (await canLaunchUrl(Uri.parse(url))) {
+                                              await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                                            }
+                                          }
                                         },
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: Colors.blue,
@@ -671,23 +707,81 @@ class _EmtTrackingScreenState extends State<EmtTrackingScreen>
                                           elevation: 0,
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                         ),
-                                        child: const Text('View Report', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                                        label: const Text('Get Directions', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: 50,
+                                      child: ElevatedButton(
+                                        onPressed: () => _showHandoverDialog(context, data),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.green,
+                                          foregroundColor: Colors.white,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        ),
+                                        child: const Text('Arrived to Hospital', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                                       ),
                                     ),
                                   ],
                                 );
                               }
+                              if (!isPatient && status == 'completed') {
+                                return SizedBox(
+                                  height: 50,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: OutlinedButton(
+                                          onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: Colors.grey.shade600,
+                                            side: BorderSide(color: Colors.grey.shade300),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                          ),
+                                          child: const Text('Dashboard', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: ElevatedButton(
+                                          onPressed: () async {
+                                            final pdfData = await PdfService.generateHandoverReport(data, data['handoverDoctor'] ?? 'N/A');
+                                            await Printing.layoutPdf(onLayout: (format) async => pdfData);
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.blue,
+                                            foregroundColor: Colors.white,
+                                            elevation: 0,
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                          ),
+                                          child: const Text('View Report', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }
+                              if (isPatient && status == 'transporting') {
+                                return const SizedBox.shrink();
+                              }
                               
-                              return OutlinedButton(
-                                onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.grey.shade600,
-                                  side: BorderSide(color: Colors.grey.shade300),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                ),
-                                child: const Text(
-                                  'Back to Dashboard',
-                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                              return SizedBox(
+                                height: 50,
+                                width: double.infinity,
+                                child: OutlinedButton(
+                                  onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.grey.shade600,
+                                    side: BorderSide(color: Colors.grey.shade300),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                  child: const Text(
+                                    'Back to Dashboard',
+                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                  ),
                                 ),
                               );
                             }
@@ -894,7 +988,9 @@ class _ArrivedPatientView extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                AppLocalizations.of(context)!.emtHasArrived,
+                data['status'] == 'completed'
+                    ? 'Arrived to Hospital Successfully'
+                    : AppLocalizations.of(context)!.emtHasArrived,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
@@ -904,7 +1000,9 @@ class _ArrivedPatientView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(context)!.emtAssessing,
+                data['status'] == 'completed'
+                    ? 'Your trip has been completed.'
+                    : AppLocalizations.of(context)!.emtAssessing,
                 style: TextStyle(
                   fontSize: 16,
                   height: 1.5,
@@ -934,7 +1032,9 @@ class _ArrivedPatientView extends StatelessWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            AppLocalizations.of(context)!.estimatedInitialFare,
+                            data['status'] == 'completed'
+                                ? 'Total Fare'
+                                : AppLocalizations.of(context)!.estimatedInitialFare,
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -946,7 +1046,9 @@ class _ArrivedPatientView extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      data['price']?.toString() ?? AppLocalizations.of(context)!.calculating,
+                      data['status'] == 'completed'
+                          ? (data['hospitalTripPrice']?.toString() ?? data['price']?.toString() ?? 'N/A')
+                          : (data['price']?.toString() ?? AppLocalizations.of(context)!.calculating),
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
@@ -964,7 +1066,14 @@ class _ArrivedPatientView extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () async {
                       final pdfData = await PdfService.generateHandoverReport(data, data['handoverDoctor'] ?? 'N/A');
-                      await Printing.layoutPdf(onLayout: (format) async => pdfData);
+                      if (context.mounted) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => _PdfViewerScreen(pdfData: pdfData),
+                          ),
+                        );
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
@@ -975,24 +1084,36 @@ class _ArrivedPatientView extends StatelessWidget {
                     child: const Text('View Patient Care Report', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   ),
                 ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.grey.shade600,
-                      side: BorderSide(color: Colors.grey.shade300),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: const Text('Back to Dashboard', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  ),
-                ),
               ],
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _PdfViewerScreen extends StatelessWidget {
+  final Uint8List pdfData;
+
+  const _PdfViewerScreen({required this.pdfData});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Patient Care Report'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: PdfPreview(
+        build: (format) async => pdfData,
+        canChangeOrientation: false,
+        canChangePageFormat: false,
+        canDebug: false,
+        initialPageFormat: PdfPageFormat.a4,
       ),
     );
   }
