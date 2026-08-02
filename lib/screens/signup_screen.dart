@@ -6,7 +6,6 @@ import '../theme/language_toggle_button.dart';
 import '../services/auth_service.dart';
 import '../services/auth_error.dart';
 import '../main.dart';
-import 'phone_auth_screen.dart';
 import '../l10n/app_localizations.dart';
 
 // Multicolor Google "G" SVG
@@ -94,24 +93,6 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
-  Future<void> _appleSignIn() async {
-    setState(() => _loading = true);
-    try {
-      await _auth.signInWithApple();
-      _navigate();
-    } on Exception catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(authErrorMessage(e)),
-          backgroundColor: Colors.red,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
   @override
   void dispose() {
     _emailController.dispose();
@@ -131,7 +112,6 @@ class _SignupScreenState extends State<SignupScreen> {
     final borderColor = isDark
         ? const Color(0xFF333333)
         : const Color(0xFFE0E0E0);
-    final appleColor = isDark ? Colors.white : Colors.black;
 
     return Scaffold(
       body: SafeArea(
@@ -333,49 +313,14 @@ class _SignupScreenState extends State<SignupScreen> {
 
                     const SizedBox(height: 24),
 
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _SocialIconButton(
-                            onTap: _loading ? () {} : _googleSignIn,
-                            isDark: isDark,
-                            child: SvgPicture.string(
-                              _googleGSvg,
-                              height: 24,
-                              width: 24,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: _SocialIconButton(
-                            onTap: _loading ? () {} : _appleSignIn,
-                            isDark: isDark,
-                            child: FaIcon(
-                              FontAwesomeIcons.apple,
-                              color: appleColor,
-                              size: 26,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: _SocialIconButton(
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const PhoneAuthScreen(),
-                              ),
-                            ),
-                            isDark: isDark,
-                            child: const Icon(
-                              Icons.phone_android_rounded,
-                              color: Color(0xFF2D3A8C),
-                              size: 26,
-                            ),
-                          ),
-                        ),
-                      ],
+                    _SocialIconButton(
+                      onTap: _loading ? () {} : _googleSignIn,
+                      isDark: isDark,
+                      child: SvgPicture.string(
+                        _googleGSvg,
+                        height: 24,
+                        width: 24,
+                      ),
                     ),
 
                     const SizedBox(height: 40),
