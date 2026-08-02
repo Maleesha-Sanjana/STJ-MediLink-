@@ -12,6 +12,8 @@ import '../../theme/theme_toggle_button.dart';
 import '../../theme/language_toggle_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../login_screen.dart';
+import '../voice_call_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/hospital.dart';
 import '../../services/hospital_service.dart';
 import 'package:geolocator/geolocator.dart';
@@ -25,11 +27,13 @@ class AdminDashboard extends StatefulWidget {
 class _AdminDashboardState extends State<AdminDashboard>
     with SingleTickerProviderStateMixin {
   late TabController _mainTabController;
+  bool _callScreenShown = false;
+  final String _uid = FirebaseAuth.instance.currentUser?.uid ?? '';
 
   @override
   void initState() {
     super.initState();
-    _mainTabController = TabController(length: 4, vsync: this);
+    _mainTabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -42,7 +46,48 @@ class _AdminDashboardState extends State<AdminDashboard>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l = AppLocalizations.of(context)!;
-    return Scaffold(
+    
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('emergency_requests')
+          .where('isAdminCall', isEqualTo: true)
+          .where('callState', isEqualTo: 'ringing')
+          .limit(1)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          final req = snapshot.data!.docs.first;
+          final reqData = req.data() as Map<String, dynamic>;
+          final callInitiatedBy = reqData['callInitiatedBy'] as String? ?? '';
+          
+          if (callInitiatedBy != _uid && !_callScreenShown) {
+            _callScreenShown = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => IncomingCallScreen(
+                      requestId: req.id,
+                      callerName: reqData['callerName'] ?? 'Patient',
+                      callerIsEmt: reqData['callerIsEmt'] ?? false,
+                      myName: 'Admin',
+                    ),
+                  ),
+                );
+              }
+            });
+          }
+        } else {
+          // Reset when there are no active incoming calls
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _callScreenShown) {
+              setState(() => _callScreenShown = false);
+            }
+          });
+        }
+        
+        return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: RichText(
@@ -95,6 +140,7 @@ class _AdminDashboardState extends State<AdminDashboard>
             Tab(icon: Icon(Icons.airport_shuttle_rounded), text: 'Vehicles'),
             Tab(icon: Icon(Icons.people_rounded), text: 'Patients'),
             Tab(icon: const Icon(Icons.local_hospital_rounded), text: AppLocalizations.of(context)!.hospitalsTab),
+            const Tab(icon: Icon(Icons.call_rounded), text: 'Calls'),
           ],
         ),
         elevation: 0,
@@ -107,8 +153,11 @@ class _AdminDashboardState extends State<AdminDashboard>
           const _VehiclesTab(),
           _PatientList(),
           const _HospitalsTab(),
+          const _ActiveCallsTab(),
         ],
       ),
+    );
+      },
     );
   }
 }
@@ -2235,6 +2284,164 @@ class _HospitalDialogState extends State<_HospitalDialog> {
               : Text(AppLocalizations.of(context)!.register),
         ),
       ],
+    );
+  }
+}
+
+class _ActiveCallsTab extends StatelessWidget {
+  const _ActiveCallsTab();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('emergency_requests')
+          .where('isAdminCall', isEqualTo: true)
+          .snapshots(),
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        
+        var docs = snap.data?.docs.where((d) {
+          final data = d.data() as Map<String, dynamic>;
+          return data['status'] != 'completed' && data['status'] != 'cancelled';
+        }).toList() ?? [];
+
+        docs.sort((a, b) {
+          final tA = (a.data() as Map<String, dynamic>)['timestamp'] as Timestamp?;
+          final tB = (b.data() as Map<String, dynamic>)['timestamp'] as Timestamp?;
+          if (tA == null || tB == null) return 0;
+          return tB.compareTo(tA);
+        });
+
+        if (docs.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.call_end_rounded, size: 56, color: Colors.grey.shade400),
+                const SizedBox(height: 12),
+                Text('No active admin calls', style: TextStyle(color: Colors.grey.shade500, fontSize: 15)),
+              ],
+            ),
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: docs.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          itemBuilder: (context, i) {
+            final doc = docs[i];
+            final data = doc.data() as Map<String, dynamic>;
+            final patientName = data['patientName'] ?? 'Patient';
+            final status = data['status'] as String? ?? '';
+            
+            String statusText;
+            Color statusColor;
+            bool canAssign = false;
+
+            if (status == 'admin_call') {
+              statusText = 'Needs EMT Assignment';
+              statusColor = Colors.red;
+              canAssign = true;
+            } else if (status == 'assigned') {
+              statusText = 'Assigned to EMT';
+              statusColor = Colors.orange;
+            } else if (status == 'accepted') {
+              statusText = 'EMT En Route';
+              statusColor = Colors.blue;
+            } else {
+              statusText = status.toUpperCase();
+              statusColor = Colors.grey;
+            }
+
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.emergency_rounded, color: statusColor),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(patientName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        Text(statusText, style: TextStyle(color: statusColor, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  if (canAssign)
+                    ElevatedButton(
+                      onPressed: () => _assignEmt(context, doc.id),
+                      style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2D3A8C), foregroundColor: Colors.white),
+                      child: const Text('Assign EMT'),
+                    )
+                  else
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        statusText,
+                        style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 12),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _assignEmt(BuildContext context, String requestId) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Select EMT to Assign'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance.collection('users').where('role', isEqualTo: 'emt').snapshots(),
+            builder: (context, snap) {
+              if (!snap.hasData) return const CircularProgressIndicator();
+              final emts = snap.data!.docs;
+              return ListView.builder(
+                shrinkWrap: true,
+                itemCount: emts.length,
+                itemBuilder: (context, i) {
+                  final emt = emts[i].data() as Map<String, dynamic>;
+                  return ListTile(
+                    title: Text(emt['displayName'] ?? emt['email'] ?? 'EMT'),
+                    onTap: () async {
+                      await FirebaseFirestore.instance.collection('emergency_requests').doc(requestId).update({
+                        'status': 'assigned',
+                        'assignedEmtUid': emts[i].id,
+                      });
+                      if (context.mounted) Navigator.pop(context);
+                    },
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 }

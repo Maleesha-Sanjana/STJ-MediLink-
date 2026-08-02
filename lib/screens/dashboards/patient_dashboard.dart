@@ -8,7 +8,9 @@ import '../../theme/theme_toggle_button.dart';
 import '../../theme/language_toggle_button.dart';
 import '../login_screen.dart';
 import '../emergency_screen.dart';
+import 'dart:math';
 import '../profile_screen.dart';
+import '../voice_call_screen.dart';
 
 class PatientDashboard extends StatelessWidget {
   const PatientDashboard({super.key});
@@ -150,6 +152,25 @@ class PatientDashboard extends StatelessWidget {
                   ),
                 ),
               ),
+              
+              // ── Call Admin Button ─────────────────────────────
+              Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 16, right: 16),
+                  child: ElevatedButton(
+                    onPressed: () => _callAdmin(context),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green.shade600,
+                      foregroundColor: Colors.white,
+                      shape: const CircleBorder(),
+                      padding: const EdgeInsets.all(16),
+                      elevation: 4,
+                    ),
+                    child: const Icon(Icons.call, size: 28),
+                  ),
+                ),
+              ),
 
               // ── Location card ─────────────────────────────────
               Container(
@@ -239,6 +260,63 @@ class PatientDashboard extends StatelessWidget {
       }
     } catch (e) {
       debugPrint('Failed to save SOS location: $e');
+    }
+  }
+
+  Future<void> _callAdmin(BuildContext context) async {
+    try {
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.deniedForever) return;
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        final caseId = 'CASE-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}-${Random().nextInt(9999).toString().padLeft(4, '0')}';
+        final patientName = user.displayName?.isNotEmpty == true ? user.displayName! : (user.email?.split('@').first ?? 'Patient');
+        
+        final doc = await FirebaseFirestore.instance.collection('emergency_requests').add({
+          'caseId': caseId,
+          'uid': user.uid,
+          'patientName': patientName,
+          'ambulanceType': 'Emergency Ambulance',
+          'price': 'LKR 5,000',
+          'latitude': pos.latitude,
+          'longitude': pos.longitude,
+          'status': 'admin_call',
+          'isAdminCall': true,
+          'isMandatory': true,
+          'rejectedBy': [],
+          'createdAt': FieldValue.serverTimestamp(),
+          'callState': 'ringing',
+          'callInitiatedBy': user.uid,
+          'callerName': patientName,
+          'callerIsEmt': false,
+          'callStartedAt': FieldValue.serverTimestamp(),
+        });
+        
+        if (context.mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => VoiceCallScreen(
+                requestId: doc.id,
+                callerName: patientName,
+                receiverName: 'Admin',
+                isIncoming: false,
+                isEmt: false,
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Failed to call admin: $e');
     }
   }
 }
