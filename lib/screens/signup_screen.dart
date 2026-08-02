@@ -44,32 +44,50 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+
   Future<void> _signUp() async {
-    if (_passwordController.text != _confirmPasswordController.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Passwords do not match'),
-          backgroundColor: Colors.red,
-        ),
-      );
+    final password = _passwordController.text;
+
+    if (password.length < 8) {
+      _showError('Password must be at least 8 characters long');
       return;
     }
+    if (!password.contains(RegExp(r'[a-z]'))) {
+      _showError('Password must contain at least one lowercase letter');
+      return;
+    }
+    if (!password.contains(RegExp(r'[A-Z]'))) {
+      _showError('Password must contain at least one uppercase letter');
+      return;
+    }
+    if (!password.contains(RegExp(r'[!@#\$&*~`%^()_\-+={}\[\]|\\:;"\'<>,.?/]'))) {
+      _showError('Password must contain at least one symbol (e.g., @, #)');
+      return;
+    }
+    if (password != _confirmPasswordController.text) {
+      _showError('Passwords do not match');
+      return;
+    }
+
     setState(() => _loading = true);
     try {
       await _auth.signUpWithEmail(
         email: _emailController.text,
-        password: _passwordController.text,
+        password: password,
         phone: _contactController.text,
       );
       _navigate();
     } on Exception catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(authErrorMessage(e)),
-          backgroundColor: Colors.red,
-        ),
-      );
+      _showError(authErrorMessage(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
