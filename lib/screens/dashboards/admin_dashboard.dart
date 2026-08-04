@@ -341,28 +341,6 @@ class _VehicleCard extends StatelessWidget {
   final bool isDark;
   const _VehicleCard({required this.vehicle, required this.isDark});
 
-  Color get _statusColor {
-    switch (vehicle.status) {
-      case 'on_duty':
-        return Colors.orange;
-      case 'maintenance':
-        return Colors.red;
-      default:
-        return Colors.green;
-    }
-  }
-
-  String get _statusLabel {
-    switch (vehicle.status) {
-      case 'on_duty':
-        return 'On Duty';
-      case 'maintenance':
-        return 'Maintenance';
-      default:
-        return 'Available';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -411,32 +389,7 @@ class _VehicleCard extends StatelessWidget {
                         color: isDark ? Colors.white : const Color(0xFF1A1A1A),
                       ),
                     ),
-                    Text(
-                      vehicle.type,
-                      style: const TextStyle(
-                        color: Color(0xFFAAAAAA),
-                        fontSize: 13,
-                      ),
-                    ),
                   ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: _statusColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  _statusLabel,
-                  style: TextStyle(
-                    color: _statusColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
                 ),
               ),
             ],
@@ -625,58 +578,7 @@ class _VehicleDialogState extends State<_VehicleDialog> {
               'Vehicle Number',
               Icons.confirmation_number_outlined,
             ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              value: _type,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(
-                  Icons.airport_shuttle_rounded,
-                  color: Color(0xFF9FA8DA),
-                  size: 20,
-                ),
-                labelText: 'Type',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
-                ),
-              ),
-              items: _types
-                  .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-                  .toList(),
-              onChanged: (v) => setState(() => _type = v!),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              value: _status,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(
-                  Icons.circle_outlined,
-                  color: Color(0xFF9FA8DA),
-                  size: 20,
-                ),
-                labelText: 'Status',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
-                ),
-              ),
-              items: _statuses
-                  .map(
-                    (s) => DropdownMenuItem(
-                      value: s,
-                      child: Text(_statusLabels[s]!),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (v) => setState(() => _status = v!),
-            ),
-            const SizedBox(height: 12),
+
             _f(_notesCtrl, 'Notes (optional)', Icons.notes_rounded),
           ],
         ),
@@ -1960,14 +1862,40 @@ class _HospitalCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      hospital.name,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        color: isDark ? Colors.white : const Color(0xFF1A1A1A),
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            hospital.name,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: hospital.status == 'pending' 
+                                ? Colors.orange.withValues(alpha: 0.2) 
+                                : Colors.green.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            hospital.status.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: hospital.status == 'pending' ? Colors.orange : Colors.green,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: 4),
                     Text(
                       'Lat: ${hospital.latitude.toStringAsFixed(4)}, Lng: ${hospital.longitude.toStringAsFixed(4)}',
                       style: const TextStyle(
@@ -1984,6 +1912,15 @@ class _HospitalCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              if (hospital.status == 'pending')
+                TextButton.icon(
+                  onPressed: () async {
+                    await HospitalService().updateHospital(hospital.id, {'status': 'approved'});
+                  },
+                  icon: const Icon(Icons.check_circle_outline, size: 16),
+                  label: const Text('Approve'),
+                  style: TextButton.styleFrom(foregroundColor: Colors.green),
+                ),
               TextButton.icon(
                 onPressed: () {
                   showDialog(

@@ -68,7 +68,7 @@ class _SignupScreenState extends State<SignupScreen> {
       _showError('Password must contain at least one uppercase letter');
       return;
     }
-    if (!password.contains(RegExp(r'[!@#\$&*~`%^()_\-+={}\[\]|\\:;"\'<>,.?/]'))) {
+    if (!password.contains(RegExp(r'''[!@#\$&*~`%^()_\-+={}\[\]|\\:;"'<>,.?/]'''))) {
       _showError('Password must contain at least one symbol (e.g., @, #)');
       return;
     }
