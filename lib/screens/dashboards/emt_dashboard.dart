@@ -198,7 +198,7 @@ class _EmtDashboardState extends State<EmtDashboard> {
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
-          builder: (context, setState) {
+          builder: (innerContext, setState) {
             return AlertDialog(
               title: const Text('Required Facilities'),
               content: SingleChildScrollView(
@@ -240,7 +240,7 @@ class _EmtDashboardState extends State<EmtDashboard> {
                     
                     if (mounted) {
                       Navigator.push(
-                        context,
+                        context, // This now safely refers to _EmtDashboardState.context
                         MaterialPageRoute(
                           builder: (_) => HospitalSelectionScreen(
                             requestId: docId,
